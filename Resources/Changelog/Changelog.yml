@@ -16948,3 +16948,10 @@ Entries:
   time: '2026-12-26T15:47:10.0000000+00:00'
   url: https://github.com/BluCottonCandy/Reclamation-Project/pull/372
   id: 6811
+- author: BluCottonCandy
+  changes:
+    - type: Tweak
+      message: Endurance 10 keeps limbs attached and usable during Enraged. Stored limb damage and fractures take effect when it wears off.
+  time: '2026-12-26T18:57:55.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/373
+  id: 6812
