@@ -16966,3 +16966,12 @@ Entries:
   time: '2026-12-26T19:56:47.0000000+00:00'
   url: https://github.com/BluCottonCandy/Reclamation-Project/pull/374
   id: 6813
+- author: BluCottonCandy
+  changes:
+    - type: Add
+      message: The AntAgonizer can command fire ants as a whitelisted job or opt-in antagonist. Starts with orange insect armor, an insect shield and a Shishkebab.
+    - type: Tweak
+      message: The round-start roll selects either The AntAgonizer or a Shapeshifter.
+  time: '2026-12-26T20:09:03.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/375
+  id: 6814
