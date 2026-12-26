@@ -16955,3 +16955,14 @@ Entries:
   time: '2026-12-26T18:57:55.0000000+00:00'
   url: https://github.com/BluCottonCandy/Reclamation-Project/pull/373
   id: 6812
+- author: BluCottonCandy
+  changes:
+    - type: Remove
+      message: Removed loadout points for every role. Charisma no longer grants extra loadout points.
+    - type: Add
+      message: Wastelanders unlock regular outerwear at 5 Charisma and Mk II combat armor at 10. Below 5, starting outerwear is limited to 20% protection.
+    - type: Add
+      message: Wastelanders unlock the crude laser rifle and makeshift laser revolver at Intelligence 5, the AER-9 and AEP-7 at 8, and the AER-12 at 10.
+  time: '2026-12-26T19:56:47.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/374
+  id: 6813
