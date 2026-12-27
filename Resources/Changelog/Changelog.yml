@@ -17001,3 +17001,14 @@ Entries:
   time: '2026-12-27T00:46:38.0000000+00:00'
   url: https://github.com/BluCottonCandy/Reclamation-Project/pull/376
   id: 6816
+- author: BluCottonCandy
+  changes:
+    - type: Tweak
+      message: The AntAgonizer and Mechanist now get double Unnatural Regeneration as jobs and antagonists.
+    - type: Tweak
+      message: Both rolled antagonists start with 10 Strength, Endurance and Intelligence and 5 in all other stats. Whitelisted job picks keep their builds.
+    - type: Add
+      message: The Mechanist gets Cyberneticist and The AntAgonizer gets Blacksmith for free as jobs and antagonists.
+  time: '2026-12-27T02:06:29.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/378
+  id: 6817
