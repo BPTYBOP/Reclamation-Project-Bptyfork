@@ -17023,3 +17023,44 @@ Entries:
   time: '2026-12-27T03:12:21.0000000+00:00'
   url: https://github.com/BluCottonCandy/Reclamation-Project/pull/380
   id: 6818
+- author: aftermath434
+  changes:
+    - type: Add
+      message: Added the Institute fission charge. It drills itself into the floor, takes a blast size from 5 to 60 tiles across and a timer from 1 to 60 minutes, and flashes red for the last ten seconds.
+    - type: Add
+      message: 'Added payload canisters for the fission charge: incendiary, fallout and gas.'
+    - type: Add
+      message: Added a three-step defusing minigame to bombs. Three mistakes in total sets them off.
+    - type: Add
+      message: Added a big gift box and a parcel that a charge can be hidden in, armed or not.
+    - type: Add
+      message: Added envelopes. Fold one from paper, put something small in it, write on it and seal it.
+    - type: Add
+      message: Added parcels, made from cardboard. They work like envelopes, but hold bigger things.
+    - type: Add
+      message: Added the FEV decay strain, which does genetic damage, and a refillable gas grenade to put it in.
+    - type: Add
+      message: Added fire shells and a flare gun for the Forged. There is now a fire shell for every shotgun.
+    - type: Add
+      message: Added the fission charge and the gas grenade to the Institute uplink.
+    - type: Add
+      message: Added a portable audio workstation, a handheld instrument that plays every instrument at once.
+    - type: Tweak
+      message: The Institute bio-lab's auto-make now uses every jug loaded into the machine, not just the beaker.
+    - type: Tweak
+      message: The Forge Keeper now starts with six tranquilizer shells.
+    - type: Tweak
+      message: Station .50 shotgun shells and wasteland 12 gauge shells now fit each other's shotguns.
+    - type: Tweak
+      message: The advanced piston fists' knockdown now has an eight second cooldown. The knockback is unchanged.
+    - type: Tweak
+      message: The Forged can no longer get the cryolator.
+    - type: Tweak
+      message: Bombs can no longer be defused by wire hacking.
+    - type: Fix
+      message: Fixed lasers doing nothing to moving targets they clearly hit.
+    - type: Fix
+      message: Fixed fast bullets doing nothing to targets they clearly hit.
+  time: '2026-12-27T05:52:16.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/382
+  id: 6819
