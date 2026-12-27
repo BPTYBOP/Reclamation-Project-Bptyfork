@@ -16975,3 +16975,14 @@ Entries:
   time: '2026-12-26T20:09:03.0000000+00:00'
   url: https://github.com/BluCottonCandy/Reclamation-Project/pull/375
   id: 6814
+- author: BluCottonCandy
+  changes:
+    - type: Add
+      message: Forged and higher ranks can choose Heart of the Forge, a permanently superheated Super Sledge.
+    - type: Tweak
+      message: Embercleaver is available from Unbranded onward.
+    - type: Tweak
+      message: Reduced existing Forged armor movement penalties by five percentage points.
+  time: '2026-12-27T00:42:45.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/377
+  id: 6815
