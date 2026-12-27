@@ -38,14 +38,14 @@
         Piercing: 0.764705882
         Heat: 0.764705882
   - type: ClothingSpeedModifier
-    walkModifier: 1
-    sprintModifier: 1
+    walkModifier: 1.10
+    sprintModifier: 1.10
 
 - type: entity
   parent: OperatorsFieldArmor
   id: OperatorsShadeArmor
-  name: Shade extraction armor
-  description: An armored clinic coat dyed black and issued to Shades who cover the crew’s exit.
+  name: Phantom extraction armor
+  description: An armored clinic coat dyed black and issued to Phantoms who cover the crew’s exit.
   components:
   - type: Sprite
     sprite: _ReclamationProject/Clothing/Operators/black_extraction.rsi
@@ -109,12 +109,15 @@
         Heat: 0.85
   - type: ExplosionResistance
     damageCoefficient: 0.85
+  - type: ClothingSpeedModifier
+    walkModifier: 1.10
+    sprintModifier: 1.10
 
 - type: entity
   parent: N14ClothingOuterNCRVestCoatBlack
   id: OperatorsInfiltratorCoat
-  name: Spectre infiltrator coat
-  description: A black coat with concealed armor plates, issued to Spectres for covert work.
+  name: Revenant infiltrator coat
+  description: A black coat with concealed armor plates, issued to Revenants for covert work.
   components:
   - type: Armor
     modifiers:
@@ -153,6 +156,9 @@
         Piercing: 0.882352941
         Heat: 0.882352941
         Radiation: 0.6
+  - type: ClothingSpeedModifier
+    walkModifier: 1.10
+    sprintModifier: 1.10
   - type: ToggleableClothing
     clothingPrototype: OperatorsStealthHelmet
 

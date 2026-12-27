@@ -3,7 +3,7 @@
   description: department-operators-description
   color: "#804657"
   uiCategory: Whitelist
-  roles: [OperatorsSpirit, OperatorsGhost, OperatorsSpectre, OperatorsShade, OperatorsPhantom, OperatorsWraith, OperatorsRevenant]
+  roles: [OperatorsWraith, OperatorsSpirit, OperatorsSpectre, OperatorsShade, OperatorsRevenant, OperatorsPhantom, OperatorsGhost]
 
 - type: job
   id: OperatorsSpirit
@@ -11,6 +11,7 @@
   description: job-description-operators-spirit
   playTimeTracker: OperatorsSpirit
   startingGear: OperatorsSpiritGear
+  displayWeight: 60
   setPreference: true
   whitelisted: true
   hideWithoutJobWhitelist: true
@@ -20,10 +21,13 @@
   supervisors: operators-supervisors
   access: [Operators]
   special:
+  - !type:AddOperatorExchangeSpecial
+    stock: [OperatorStockGhost, OperatorStockPhantom, OperatorStockRevenant, OperatorStockShade, OperatorStockSpectre, OperatorStockSpirit]
   - !type:AddComponentSpecial
     components:
     - type: OperatorTracker
     - type: OperatorContractIssuer
+      ledgerAccess: true
     - type: OperatorSmoke
     - type: OperatorTraps
     - type: TraitSpeedModifier
@@ -48,6 +52,7 @@
   description: job-description-operators-ghost
   playTimeTracker: OperatorsGhost
   startingGear: OperatorsGhostGear
+  displayWeight: 10
   setPreference: true
   whitelisted: true
   hideWithoutJobWhitelist: true
@@ -57,6 +62,8 @@
   supervisors: operators-supervisors
   access: [Operators]
   special:
+  - !type:AddOperatorExchangeSpecial
+    stock: [OperatorStockGhost]
   - !type:AddComponentSpecial
     components:
     - type: OperatorTracker
@@ -85,6 +92,7 @@
   description: job-description-operators-spectre
   playTimeTracker: OperatorsSpectre
   startingGear: OperatorsSpectreGear
+  displayWeight: 50
   setPreference: true
   whitelisted: true
   hideWithoutJobWhitelist: true
@@ -94,10 +102,13 @@
   supervisors: operators-supervisors
   access: [Operators]
   special:
+  - !type:AddOperatorExchangeSpecial
+    stock: [OperatorStockGhost, OperatorStockPhantom, OperatorStockRevenant, OperatorStockShade, OperatorStockSpectre]
   - !type:AddComponentSpecial
     components:
     - type: OperatorTracker
     - type: OperatorContractIssuer
+      ledgerAccess: true
     - type: OperatorSmoke
     - type: OperatorTraps
     - type: TraitSpeedModifier
@@ -122,6 +133,7 @@
   description: job-description-operators-shade
   playTimeTracker: OperatorsShade
   startingGear: OperatorsShadeGear
+  displayWeight: 40
   setPreference: true
   whitelisted: true
   hideWithoutJobWhitelist: true
@@ -131,6 +143,8 @@
   supervisors: operators-supervisors
   access: [Operators]
   special:
+  - !type:AddOperatorExchangeSpecial
+    stock: [OperatorStockGhost, OperatorStockPhantom, OperatorStockRevenant, OperatorStockShade]
   - !type:AddComponentSpecial
     components:
     - type: OperatorTracker
@@ -159,6 +173,7 @@
   description: job-description-operators-phantom
   playTimeTracker: OperatorsPhantom
   startingGear: OperatorsPhantomGear
+  displayWeight: 20
   setPreference: true
   whitelisted: true
   hideWithoutJobWhitelist: true
@@ -168,6 +183,8 @@
   supervisors: operators-supervisors
   access: [Operators]
   special:
+  - !type:AddOperatorExchangeSpecial
+    stock: [OperatorStockGhost, OperatorStockPhantom]
   - !type:AddComponentSpecial
     components:
     - type: OperatorTracker
@@ -196,6 +213,7 @@
   description: job-description-operators-wraith
   playTimeTracker: OperatorsWraith
   startingGear: OperatorsWraithGear
+  displayWeight: 70
   setPreference: true
   whitelisted: true
   hideWithoutJobWhitelist: true
@@ -205,10 +223,13 @@
   supervisors: operators-supervisors
   access: [Operators, OperatorsCommand]
   special:
+  - !type:AddOperatorExchangeSpecial
+    stock: [OperatorStockGhost, OperatorStockPhantom, OperatorStockRevenant, OperatorStockShade, OperatorStockSpectre, OperatorStockSpirit, OperatorStockWraith]
   - !type:AddComponentSpecial
     components:
     - type: OperatorTracker
     - type: OperatorContractIssuer
+      ledgerAccess: true
     - type: OperatorSmoke
     - type: OperatorTraps
     - type: TraitSpeedModifier
@@ -233,6 +254,7 @@
   description: job-description-operators-revenant
   playTimeTracker: OperatorsRevenant
   startingGear: OperatorsRevenantGear
+  displayWeight: 30
   setPreference: true
   whitelisted: true
   hideWithoutJobWhitelist: true
@@ -242,6 +264,8 @@
   supervisors: operators-supervisors
   access: [Operators, OperatorsCommand]
   special:
+  - !type:AddOperatorExchangeSpecial
+    stock: [OperatorStockGhost, OperatorStockPhantom, OperatorStockRevenant]
   - !type:AddComponentSpecial
     components:
     - type: OperatorTracker

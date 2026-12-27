@@ -2,6 +2,7 @@
   id: OperatorsSpiritGear
   equipment:
     head: OperatorsCombatHelmetMK2
+    ears: OperatorsHeadset
     belt: OperatorsAssaultCarrier
     neck: M14ClothingNeckLegionTreasurer
     eyes: ClothingEyesNightVisionGoggles
@@ -11,9 +12,10 @@
     id: OperatorsSpiritLedgerToken
     jumpsuit: OperatorsFieldJumpsuit
     back: N14ClothingBackpackSatchelExplorer
-    outerClothing: OperatorsSpiritStealthSuit
+    outerClothing: OperatorsWraithStealthSuit
     suitstorage: OperatorsSpiritSpear
     pocket1: OperatorsHushPistol
+    pocket2: N14Pipboy
   storage:
     back:
     - N14MagazinePistol9mm
@@ -29,6 +31,7 @@
   id: OperatorsGhostGear
   equipment:
     head: OperatorsCombatHelmetMK2
+    ears: OperatorsHeadset
     belt: OperatorsAssaultCarrier
     eyes: ClothingEyesNightVisionGoggles
     gloves: N14ClothingHandsGlovesCombat
@@ -37,7 +40,7 @@
     id: OperatorsGhostLedgerToken
     jumpsuit: OperatorsFieldJumpsuit
     back: N14ClothingBackpackSatchelExplorer
-    outerClothing: OperatorsPoliceVest
+    outerClothing: OperatorsLightArmor
     suitstorage: OperatorsInfiltratorSmg
     pocket1: N14WeaponPistol22lr
   storage:
@@ -53,6 +56,7 @@
   id: OperatorsSpectreGear
   equipment:
     head: OperatorsCombatHelmetMK2
+    ears: OperatorsHeadset
     belt: OperatorsAssaultCarrier
     neck: M14ClothingNeckLegionTreasurer
     eyes: ClothingEyesNightVisionGoggles
@@ -62,9 +66,10 @@
     id: OperatorsSpectreLedgerToken
     jumpsuit: OperatorsFieldJumpsuit
     back: N14ClothingBackpackSatchelExplorer
-    outerClothing: OperatorsInfiltratorCoat
+    outerClothing: OperatorsWraithStealthSuit
     suitstorage: OperatorsSpectreSniper
     pocket1: OperatorsHushPistol
+    pocket2: N14Pipboy
   storage:
     back:
     - N14MagazinePistol9mm
@@ -80,6 +85,7 @@
   id: OperatorsShadeGear
   equipment:
     head: OperatorsCombatHelmetMK2
+    ears: OperatorsHeadset
     belt: OperatorsSurgicalBelt
     eyes: ClothingEyesNightVisionGoggles
     gloves: N14ClothingHandsGlovesCombat
@@ -88,9 +94,10 @@
     id: OperatorsShadeLedgerToken
     jumpsuit: OperatorsFieldJumpsuit
     back: N14ClothingBackpackSatchelExplorer
-    outerClothing: OperatorsShadeArmor
+    outerClothing: OperatorsWraithStealthSuit
     suitstorage: OperatorsQuietLedger
     pocket1: OperatorsHushPistol
+    pocket2: N14Pipboy
   storage:
     back:
     - N14MagazinePistol9mm
@@ -105,6 +112,7 @@
   id: OperatorsPhantomGear
   equipment:
     head: OperatorsCombatHelmetMK2
+    ears: OperatorsHeadset
     belt: OperatorsAssaultCarrier
     eyes: ClothingEyesNightVisionGoggles
     gloves: N14ClothingHandsGlovesCombat
@@ -113,7 +121,7 @@
     id: OperatorsPhantomLedgerToken
     jumpsuit: OperatorsFieldJumpsuit
     back: N14ClothingBackpackSatchelExplorer
-    outerClothing: OperatorsLightArmor
+    outerClothing: OperatorsShadeArmor
     suitstorage: N14WeaponSMG10mmSuppressed
     pocket1: N14WeaponPistol22lr
   storage:
@@ -129,6 +137,7 @@
   id: OperatorsWraithGear
   equipment:
     head: OperatorsCombatHelmetMK2
+    ears: OperatorsHeadset
     belt: OperatorsAssaultCarrier
     neck: M14ClothingNeckLegionTreasurer
     eyes: ClothingEyesNightVisionGoggles
@@ -141,6 +150,7 @@
     outerClothing: OperatorsWraithStealthSuit
     suitstorage: OperatorsWraithSpear
     pocket1: OperatorsHushPistol
+    pocket2: N14Pipboy
   storage:
     back:
     - N14MagazinePistol9mm
@@ -156,6 +166,7 @@
   id: OperatorsRevenantGear
   equipment:
     head: OperatorsCombatHelmetMK2
+    ears: OperatorsHeadset
     belt: OperatorsAssaultCarrier
     eyes: ClothingEyesNightVisionGoggles
     gloves: N14ClothingHandsGlovesCombat
@@ -164,7 +175,7 @@
     id: OperatorsRevenantLedgerToken
     jumpsuit: OperatorsFieldJumpsuit
     back: N14ClothingBackpackSatchelExplorer
-    outerClothing: OperatorsRevenantArmor
+    outerClothing: OperatorsInfiltratorCoat
     suitstorage: OperatorsQuietLedger
     pocket1: OperatorsHushPistol
   storage:
