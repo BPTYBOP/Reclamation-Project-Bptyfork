@@ -16986,3 +16986,18 @@ Entries:
   time: '2026-12-27T00:42:45.0000000+00:00'
   url: https://github.com/BluCottonCandy/Reclamation-Project/pull/377
   id: 6815
+- author: BluCottonCandy
+  changes:
+    - type: Add
+      message: The Mechanist joins The AntAgonizer as a paired antagonist and a whitelisted job with toy Assaultrons and a portable cell charger.
+    - type: Fix
+      message: Fire ants and toy Assaultrons retry failed paths and follow their commander through teleports.
+    - type: Tweak
+      message: Both commanders summon followers in ten seconds without hunger cost. Dead summons disappear without loot.
+    - type: Tweak
+      message: The AntAgonizer gets a thermic lance, a backpack-sized insect shield with Paladin shield abilities, 10% faster armor and fireproof ants.
+    - type: Tweak
+      message: The Mechanist gets a Gatling laser, a spare fusion core and a core recharger. Metal armor slows movement by 5%.
+  time: '2026-12-27T00:46:38.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/376
+  id: 6816
