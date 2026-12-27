@@ -17064,3 +17064,10 @@ Entries:
   time: '2026-12-27T05:52:16.0000000+00:00'
   url: https://github.com/BluCottonCandy/Reclamation-Project/pull/382
   id: 6819
+- author: BluCottonCandy
+  changes:
+    - type: Tweak
+      message: Reduced the work the server does to check laser and bullet hits against moving targets, especially during rapid fire.
+  time: '2026-12-27T23:10:30.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/392
+  id: 6820
