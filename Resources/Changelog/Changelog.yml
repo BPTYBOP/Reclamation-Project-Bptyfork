@@ -17012,3 +17012,14 @@ Entries:
   time: '2026-12-27T02:06:29.0000000+00:00'
   url: https://github.com/BluCottonCandy/Reclamation-Project/pull/378
   id: 6817
+- author: BluCottonCandy
+  changes:
+    - type: Add
+      message: The AntAgonizer can collect pheromones from corpses and spend five to summon a flame-spitting fire ant.
+    - type: Add
+      message: The Mechanist can salvage neural processors from corpses and spend five to build a laser sentry bot.
+    - type: Fix
+      message: Ranged NPCs can fire while another NPC's gun is cooling down.
+  time: '2026-12-27T03:12:21.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/380
+  id: 6818
