@@ -1,4 +1,5 @@
 using System.Numerics;
+using Content.Shared.DoAfter;
 using Content.Server.NPC.Components;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Mobs.Systems;
@@ -25,6 +26,11 @@ namespace Content.Server.RatKing
     public sealed partial class AntAgonizerAntComponent : Component
     {
         public EntityUid? Target;
+        public MapCoordinates? LastOwnerPosition;
+        public EntityUid? LastOwnerGrid;
+        public float RetryDelay;
+        public int FailedFollowPaths;
+        public int ScanPhase;
     }
 
     /// <inheritdoc/>
@@ -40,13 +46,21 @@ namespace Content.Server.RatKing
         [Dependency] private readonly NPCSteeringSystem _steering = default!;
         [Dependency] private readonly MobStateSystem _mobs = default!;
         [Dependency] private readonly NpcFactionSystem _factions = default!;
+        [Dependency] private readonly SharedTransformSystem _transform = default!;
+        [Dependency] private readonly SharedDoAfterSystem _doAfter = default!;
         private float _antTimer;
+        private const int ScanPhases = 5;
+        private const float CatchUpDistance = 14f;
+        private const int MaxFollowFailures = 3;
+        private int _scanPhase;
+        private int _nextPhase;
 
         public override void Initialize()
         {
             base.Initialize();
 
             SubscribeLocalEvent<RatKingComponent, RatKingRaiseArmyActionEvent>(OnRaiseArmy);
+            SubscribeLocalEvent<RatKingComponent, CommanderSummonDoAfterEvent>(OnSummonComplete);
             SubscribeLocalEvent<RatKingComponent, RatKingDomainActionEvent>(OnDomain);
             SubscribeLocalEvent<RatKingComponent, AfterPointedAtEvent>(OnPointedAt);
         }
@@ -59,6 +73,17 @@ namespace Content.Server.RatKing
             if (args.Handled)
                 return;
 
+            if (component.AntCommander)
+            {
+                args.Handled = _doAfter.TryStartDoAfter(new DoAfterArgs(EntityManager, uid,
+                    TimeSpan.FromSeconds(10), new CommanderSummonDoAfterEvent(), uid)
+                {
+                    BlockDuplicate = true,
+                    CancelDuplicate = false,
+                });
+                return;
+            }
+
             if (!TryComp<HungerComponent>(uid, out var hunger))
                 return;
 
@@ -70,6 +95,20 @@ namespace Content.Server.RatKing
             }
             args.Handled = true;
             _hunger.ModifyHunger(uid, -component.HungerPerArmyUse, hunger);
+            SpawnServant(uid, component);
+        }
+
+        private void OnSummonComplete(EntityUid uid, RatKingComponent component, CommanderSummonDoAfterEvent args)
+        {
+            if (args.Cancelled || args.Handled || !component.AntCommander || !_mobs.IsAlive(uid))
+                return;
+
+            args.Handled = true;
+            SpawnServant(uid, component);
+        }
+
+        private void SpawnServant(EntityUid uid, RatKingComponent component)
+        {
             var servant = Spawn(component.ArmyMobSpawnId, Transform(uid).Coordinates);
             var comp = EnsureComp<RatKingServantComponent>(servant);
             comp.King = uid;
@@ -78,6 +117,8 @@ namespace Content.Server.RatKing
             component.Servants.Add(servant);
             if (component.AntCommander)
             {
+                Comp<AntAgonizerAntComponent>(servant).ScanPhase = _nextPhase;
+                _nextPhase = (_nextPhase + 1) % ScanPhases;
                 _factions.AddFriendlyEntity(servant, uid);
                 _factions.IgnoreEntity(servant, uid);
             }
@@ -163,6 +204,7 @@ namespace Content.Server.RatKing
         private void StopAnt(EntityUid uid, AntAgonizerAntComponent ant)
         {
             ant.Target = null;
+            ant.FailedFollowPaths = 0;
             RemComp<NPCMeleeCombatComponent>(uid);
             _steering.Unregister(uid, force: true);
         }
@@ -174,22 +216,68 @@ namespace Content.Server.RatKing
             if (_antTimer > 0)
                 return;
             _antTimer = 0.2f;
+            _scanPhase = (_scanPhase + 1) % ScanPhases;
 
             var ants = EntityQueryEnumerator<AntAgonizerAntComponent, RatKingServantComponent>();
             while (ants.MoveNext(out var uid, out var ant, out var servant))
             {
+                if (_mobs.IsDead(uid))
+                {
+                    QueueDel(uid);
+                    continue;
+                }
+
                 if (servant.King is not { } owner || !TryComp<RatKingComponent>(owner, out var commander) ||
                     !_mobs.IsAlive(uid) || !_mobs.IsAlive(owner) || commander.CurrentOrder == RatKingOrderType.Stay)
                 {
+                    ant.LastOwnerPosition = null;
                     if (ant.Target != null || HasComp<NPCMeleeCombatComponent>(uid) || HasComp<NPCSteeringComponent>(uid))
                         StopAnt(uid, ant);
                     continue;
                 }
 
+                var ownerTransform = Transform(owner);
+                var position = _transform.GetMapCoordinates(owner, ownerTransform);
+                if (ant.LastOwnerPosition is { } last && ownerTransform.ParentUid != uid &&
+                    (last.MapId != position.MapId || ant.LastOwnerGrid != ownerTransform.GridUid ||
+                     Vector2.DistanceSquared(last.Position, position.Position) > 64f))
+                {
+                    StopAnt(uid, ant);
+                    _transform.SetMapCoordinates(uid, position);
+                }
+                ant.LastOwnerPosition = position;
+                ant.LastOwnerGrid = ownerTransform.GridUid;
+
+                // Register reuses the same owner-relative destination, including a terminal NoPath state.
+                ant.RetryDelay -= 0.2f;
+                if (ant.RetryDelay <= 0 && TryComp<NPCSteeringComponent>(uid, out var path) &&
+                    path.Status == SteeringStatus.NoPath)
+                {
+                    if (ant.Target == null)
+                        ant.FailedFollowPaths++;
+                    _steering.Unregister(uid);
+                    ant.RetryDelay = 1f;
+                }
+
                 if (ant.Target is { } previous && !ValidTarget(uid, owner, previous))
                     StopAnt(uid, ant);
 
-                if (commander.CurrentOrder == RatKingOrderType.Loose && ant.Target == null)
+                // Check the actual gap before hunting, even if the owner walked away gradually.
+                var current = ant.Target == null ? _transform.GetMapCoordinates(uid, Transform(uid)) : default;
+                if (ant.Target == null && ownerTransform.ParentUid != uid)
+                {
+                    if (current.MapId != position.MapId ||
+                        Vector2.DistanceSquared(current.Position, position.Position) > CatchUpDistance * CatchUpDistance ||
+                        ant.FailedFollowPaths >= MaxFollowFailures)
+                    {
+                        StopAnt(uid, ant);
+                        _transform.SetMapCoordinates(uid, position);
+                        continue;
+                    }
+                }
+
+                if (commander.CurrentOrder == RatKingOrderType.Loose && ant.Target == null &&
+                    ant.ScanPhase == _scanPhase)
                 {
                     foreach (var enemy in _factions.GetNearbyHostiles((uid, null, null), 9f))
                     {
@@ -200,16 +288,41 @@ namespace Content.Server.RatKing
                     }
                 }
 
+                // Stop per-tick steering when settled. A wider restart radius prevents
+                // the entire group re-registering whenever the commander takes a step.
+                if (ant.Target == null)
+                {
+                    var following = TryComp<NPCSteeringComponent>(uid, out var steering);
+                    var radius = following ? 1.5f : 2.25f;
+                    if (current.MapId == position.MapId &&
+                        Vector2.DistanceSquared(current.Position, position.Position) <= radius * radius)
+                    {
+                        ant.FailedFollowPaths = 0;
+                        if (following)
+                            _steering.Unregister(uid, steering);
+                        continue;
+                    }
+
+                    if (following && _npc.IsAwake(uid))
+                        continue;
+                }
+
                 if (!_npc.IsAwake(uid))
                     _npc.WakeNPC(uid);
 
                 // NPCCombatSystem handles pursuit, attack cooldowns and line of sight.
                 if (ant.Target is { } target)
                 {
+                    ant.FailedFollowPaths = 0;
                     // Following stops outside bite range. Clear that path before pursuit.
                     if (!TryComp<NPCMeleeCombatComponent>(uid, out var combat) ||
-                        combat.Target != target || combat.Status == CombatStatus.TargetUnreachable)
+                        combat.Target != target)
                         _steering.Unregister(uid, force: true);
+                    else if (combat.Status == CombatStatus.TargetUnreachable && ant.RetryDelay <= 0)
+                    {
+                        _steering.Unregister(uid);
+                        ant.RetryDelay = 1f;
+                    }
                     EnsureComp<NPCMeleeCombatComponent>(uid).Target = target;
                 }
                 else
