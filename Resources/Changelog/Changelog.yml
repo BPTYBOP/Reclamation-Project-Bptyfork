@@ -17260,3 +17260,42 @@ Entries:
   time: '2026-12-28T19:39:41.0000000+00:00'
   url: https://github.com/BluCottonCandy/Reclamation-Project/pull/413
   id: 6839
+- author: aftermath434
+  changes:
+    - type: Add
+      message: 'Added a new first step to defusing the fission charge: unscrewing its panel, bolt by bolt.'
+    - type: Add
+      message: 'Added a core step to defusing the fission charge: lift it out and cut its wires before it drops.'
+    - type: Add
+      message: Added a take-apart step to defusing the fission charge, with a manual that is different on every bomb.
+    - type: Add
+      message: The fission charge now talks. Don't believe everything it says.
+    - type: Add
+      message: Mistakes while defusing now trip a failsafe that shuts the bomb for a moment and changes what is inside.
+    - type: Tweak
+      message: The bomb defusing window now has pixel art and uses the game's own sprites.
+    - type: Tweak
+      message: The wire step is harder. There are more wires in only two colors, the wires move after every cut, and a steel plate is in the way.
+    - type: Tweak
+      message: The code step now gives 3 tries instead of 7, and the code only uses the numbers 1 to 6.
+    - type: Tweak
+      message: The defusing steps now come in a different order on every bomb.
+    - type: Tweak
+      message: Pulling the payload out of a ticking fission charge now sets it off.
+    - type: Tweak
+      message: Moving a defused fission charge now sets off a smaller explosion.
+    - type: Tweak
+      message: Only the Institute can package a fission charge as a present.
+    - type: Tweak
+      message: Overwatch now keeps showing the spot for 30 seconds after a fission charge goes off.
+    - type: Fix
+      message: Fixed fission charges leaving some of the ground in the blast unchanged, whatever their size.
+    - type: Fix
+      message: Fixed a third defusing mistake setting off the blast without its fire, fallout or gas.
+    - type: Fix
+      message: Fixed Institute cameras always facing the same way instead of fitting the wall they are put on.
+    - type: Remove
+      message: Removed the steady hands step from defusing.
+  time: '2026-12-28T19:48:24.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/410
+  id: 6840
