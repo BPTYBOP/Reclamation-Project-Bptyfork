@@ -1,7 +1,7 @@
 {
   "version": 1,
   "license": "CC-BY-NC-SA-3.0",
-  "copyright": " Modular sections derived from: _Nuclear14\\Clothing\\OuterClothing\\PowerArmor\\t60.rsi — Made by baohe (discord) (CC-BY-NC-SA-3.0); _Nuclear14\\Clothing\\Head\\PowerArmorHelmets\\t60.rsi — Made by baohe (discord) (CC-BY-NC-SA-3.0); _Nuclear14\\Clothing\\Hands\\PowerGauntlets\\basic.rsi — Created by adom03 for Nuclear 14 (CC-BY-NC-SA-3.0)",
+  "copyright": "created for reclaimation by nerbistheword2(discord)",
   "size": {
     "x": 32,
     "y": 32
@@ -27,6 +27,9 @@
     },
     {
       "name": "helmet-item"
+    },
+    {
+      "name": "icon"
     },
     {
       "name": "gloves",

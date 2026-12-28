@@ -24,15 +24,15 @@
 - type: entity
   parent: AtomCatsPowerArmorFrame
   id: AtomCatsT45Red
-  name: Cherry Bomb T-60 power armor
-  description: Cherry-red salvage plate carries hand-painted tongues of orange and ivory. The welds down the shins are newer than the chassis.
+  name: Hot Rod T-60 power armor
+  description: Flame Red salvaged plates carries hand-painted tongues of orange and ivory. The welds down the shins are newer than the chassis.
   components:
   - type: ModularPowerArmor
     startsEmpty: false
   - type: Sprite
-    sprite: _ReclamationProject/Clothing/AtomCats/red.rsi
+    sprite: _ReclamationProject/Clothing/ModularPowerArmor/AtomCatsT60Armor.rsi
   - type: Clothing
-    sprite: _ReclamationProject/Clothing/AtomCats/red.rsi
+    sprite: _ReclamationProject/Clothing/ModularPowerArmor/AtomCatsT60Armor.rsi
   - type: ToggleableClothing
     clothingPrototypes:
       head: AtomCatsT45RedHelmet
@@ -78,8 +78,8 @@
 - type: entity
   parent: AtomCatsT45HelmetBase
   id: AtomCatsT45RedHelmet
-  name: Cherry Bomb T-60
-  description: Ivory pinstriping frames the visor of this cherry-red helmet. The lamp housing still bears the dents of its first owner.
+  name: Hot Rod T-60 Helmet
+  description: Hot Flames of Red and orange frames the visor of this Helmet. The lamp housing still bears the dents of its first owner.
   components:
   - type: Sprite
     sprite: _ReclamationProject/Clothing/ModularPowerArmor/AtomCatsT60Armorhelmet.rsi

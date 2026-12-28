@@ -21,15 +21,15 @@
 #      components: [ModularPowerArmor, PowerArmorPlate]
 
 #- type: entity
-#  parent: SprayPaintRed
+ # parent: SprayPaintRed
 #  id: AtomCatsPaintCherry
 #  name: Cherry Bomb flame stencil spray
 #  description: The Cats' cherry-red finish with ivory and orange flames. The stencil fits T-45 and Raider plates, loose or mounted.
 #  components:
 #  - type: Paint
-#    armorFinish: _ReclamationProject/Clothing/AtomCats/red.rsi
-#    whitelist:
-#      components: [ModularPowerArmor, PowerArmorPlate]
+ #   armorFinish: _ReclamationProject/Clothing/AtomCats/red.rsi
+ #   whitelist:
+ #     components: [ModularPowerArmor, PowerArmorPlate]
 
 #- type: entity
 #  parent: SprayPaintBlue
@@ -59,7 +59,7 @@
 #  id: AtomCatsPaintVoltage
 #  name: Violet Voltage stencil spray
 #  description: A crooked yellow lightning bolt cuts across deep plum enamel. The stencil fits T-45 and Raider plates, loose or mounted.
-#  components:
+##  components:
 #  - type: Paint
 #    color: "#854087"
 #    armorFinish: _ReclamationProject/Clothing/AtomCats/voltage.rsi
@@ -92,14 +92,14 @@
 #    sprite: Objects/Tools/Hydroponics/sprays.rsi
 #  - type: ArmorStencilCan
 #    stencils:
-#    - AtomCatsPaintCherry
-#    - AtomCatsPaintCobalt
-#    - AtomCatsPaintMedic
-#    - AtomCatsPaintLowrider
-#    - AtomCatsPaintChecker
-#    - AtomCatsPaintVoltage
-#    - AtomCatsPaintSunliner
+##     - AtomCatsPaintCherry
+#     - AtomCatsPaintCobalt
+#     - AtomCatsPaintMedic
+#     - AtomCatsPaintLowrider
+#     - AtomCatsPaintChecker
+#     - AtomCatsPaintVoltage
+#     - AtomCatsPaintSunliner
 #  - type: UserInterface
-#    interfaces:
+ #   interfaces:
  #     enum.RadialSelectorUiKey.Key:
- #       type: RadialSelectorMenuBUI
+#        type: RadialSelectorMenuBUI

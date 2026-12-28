@@ -1,7 +1,7 @@
 - type: entity
   parent: ReclamationPlatePauldrons
   id: AtomCatsPlatePauldrons
-  name: Cherry Bomb T-60 pauldrons
+  name: Hot Rod T-60 pauldrons
   components:
   - type: PowerArmorPlate
     model: AtomCatsT45Red
@@ -11,7 +11,7 @@
 - type: entity
   parent: ReclamationPlateChest
   id: AtomCatsPlateChest
-  name: Cherry Bomb T-60 chest and leg assembly
+  name: Hot Rod T-60 chest and leg assembly
   components:
   - type: PowerArmorPlate
     model: AtomCatsT45Red
@@ -21,7 +21,7 @@
 - type: entity
   parent: ReclamationPlateGloves
   id: AtomCatsPlateGloves
-  name: Cherry Bomb T-60 glove plating
+  name: Hot Rod T-60 glove plating
   components:
   - type: PowerArmorPlate
     model: AtomCatsT45Red
@@ -31,7 +31,7 @@
 - type: entity
   parent: ReclamationPlateHelmet
   id: AtomCatsPlateHelmet
-  name: Cherry Bomb T-60 helmet plate
+  name: Hot Rod T-60 helmet plate
   components:
   - type: PowerArmorPlate
     model: AtomCatsT45Red
