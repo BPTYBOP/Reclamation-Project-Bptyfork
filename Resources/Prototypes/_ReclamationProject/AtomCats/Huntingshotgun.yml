@@ -30,7 +30,4 @@
     proto: N14ShellShotgun12
     soundInsert:
       path: /Audio/_ReclamationProject/AtomCats/hunting_shotgun_insert.ogg
-  - type: Tag
-    tags:
-    - WeaponShotgunHunting
   - type: Wieldable
