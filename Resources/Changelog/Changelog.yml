@@ -17235,3 +17235,10 @@ Entries:
   time: '2026-12-28T16:01:13.0000000+00:00'
   url: https://github.com/BluCottonCandy/Reclamation-Project/pull/397
   id: 6836
+- author: BluCottonCandy
+  changes:
+    - type: Tweak
+      message: Reduced unnecessary live instrument traffic and improved MIDI event rate accounting.
+  time: '2026-12-28T18:14:29.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/411
+  id: 6837
