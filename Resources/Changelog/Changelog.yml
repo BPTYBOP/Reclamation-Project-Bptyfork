@@ -17189,3 +17189,24 @@ Entries:
   time: '2026-12-28T08:30:25.0000000+00:00'
   url: https://github.com/BluCottonCandy/Reclamation-Project/pull/406
   id: 6832
+- author: BluCottonCandy
+  changes:
+    - type: Fix
+      message: Saved purchases can load without their original shop. Ordinary items no longer log missing action errors during refund checks.
+  time: '2026-12-28T08:51:00.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/407
+  id: 6833
+- author: BluCottonCandy
+  changes:
+    - type: Tweak
+      message: Reduced temporary memory allocations during Tree of Life updates and world cleanup.
+  time: '2026-12-28T08:51:17.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/408
+  id: 6834
+- author: BluCottonCandy
+  changes:
+    - type: Tweak
+      message: Reduced repeated card searches for Pip-Boy tracking and removed a duplicate screen refresh when sending group messages.
+  time: '2026-12-28T08:51:32.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/409
+  id: 6835
