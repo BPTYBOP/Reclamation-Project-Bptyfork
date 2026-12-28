@@ -17242,3 +17242,14 @@ Entries:
   time: '2026-12-28T18:14:29.0000000+00:00'
   url: https://github.com/BluCottonCandy/Reclamation-Project/pull/411
   id: 6837
+- author: BluCottonCandy
+  changes:
+    - type: Add
+      message: Wraith and Spirit now start with full chameleon suits and advanced 12.7mm SMGs. Their Exchange sells the suit, weapon and ammo box for 40 caps each.
+    - type: Tweak
+      message: Command stealth suits provide 30% blunt, slash, piercing and heat protection.
+    - type: Tweak
+      message: All Operator Exchange magazines now cost 20 caps each.
+  time: '2026-12-28T18:22:05.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/412
+  id: 6838
