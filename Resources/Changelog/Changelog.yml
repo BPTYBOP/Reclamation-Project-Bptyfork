@@ -17080,3 +17080,34 @@ Entries:
   time: '2026-12-28T01:14:21.0000000+00:00'
   url: https://github.com/BluCottonCandy/Reclamation-Project/pull/393
   id: 6821
+- author: aftermath434
+  changes:
+    - type: Add
+      message: Added blasted ground, the scorched floor a fission charge leaves behind.
+    - type: Add
+      message: Added Institute cameras. They can hide themselves, and any other camera can be spliced into Overwatch with a multitool.
+    - type: Add
+      message: Added camera and charge sections to Institute Overwatch, and zoom to the feed.
+    - type: Tweak
+      message: Every Institute member now carries the Institute's disguise, not only the Director and the Heads.
+    - type: Tweak
+      message: The portable audio workstation now fits in a pocket and keeps playing from in there.
+    - type: Tweak
+      message: Fission charges now level walls instead of being stopped by them.
+    - type: Tweak
+      message: A fire or fallout payload no longer costs the charge any of its blast.
+    - type: Tweak
+      message: Fallout now leaves radiation across the whole blast for thirty minutes, and ground hot enough to burn for the first minute.
+    - type: Tweak
+      message: A fire payload now sets the whole blast area alight.
+    - type: Tweak
+      message: Institute dispersal gas now creeps under closed doors. Walls and windows still stop it.
+    - type: Tweak
+      message: A sealed letter or parcel holds the fuse of whatever is inside, so it can be posted. Tearing it open starts the fuse again.
+    - type: Tweak
+      message: The big present and the big parcel can now be picked up and carried.
+    - type: Fix
+      message: The Railroad fence now resells the Forged flare gun, the fire shells and flares, like it does the rest.
+  time: '2026-12-28T02:01:44.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/396
+  id: 6822
