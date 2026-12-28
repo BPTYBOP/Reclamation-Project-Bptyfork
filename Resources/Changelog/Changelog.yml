@@ -17168,3 +17168,10 @@ Entries:
   time: '2026-12-28T08:01:03.0000000+00:00'
   url: https://github.com/BluCottonCandy/Reclamation-Project/pull/403
   id: 6829
+- author: BluCottonCandy
+  changes:
+    - type: Tweak
+      message: Standard and medical chest rigs no longer rustle while walking or sprinting.
+  time: '2026-12-28T08:13:34.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/404
+  id: 6830
