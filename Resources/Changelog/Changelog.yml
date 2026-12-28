@@ -17111,3 +17111,10 @@ Entries:
   time: '2026-12-28T02:01:44.0000000+00:00'
   url: https://github.com/BluCottonCandy/Reclamation-Project/pull/396
   id: 6822
+- author: BluCottonCandy
+  changes:
+    - type: Add
+      message: All Operator ranks now start with Sneak and Pickpocket for free.
+  time: '2026-12-28T04:06:28.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/394
+  id: 6823
