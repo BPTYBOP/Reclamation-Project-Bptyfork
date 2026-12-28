@@ -62,7 +62,11 @@ public sealed class DirectorDisguiseBoundUserInterface(EntityUid owner, Enum uiK
     private readonly List<string> _hairIds = new();
     private readonly List<string> _facialIds = new();
     private readonly List<string> _voiceIds = new();
-    private readonly List<DirectorDisguiseAccent> _accents = new();
+    private readonly List<DirectorDisguiseChoice> _accents = new();
+    private readonly List<DirectorDisguiseChoice> _barks = new();
+    private OptionButton? _bark;
+    private string? _barkId;
+    private bool _pickedBark;
     private string? _accentId;
     /// <summary>They chose an accent in the box themselves, so stop following what they are wearing.</summary>
     private bool _picked;
@@ -116,6 +120,24 @@ public sealed class DirectorDisguiseBoundUserInterface(EntityUid owner, Enum uiK
         putOn.OnPressed += _ => SendMessage(new DirectorDisguiseAccentMessage(_accentId));
         accentRow.AddChild(putOn);
         box.AddChild(accentRow);
+
+        // The Institute's own voices live here too, not in character setup (user, 2026-12-28).
+        var barkRow = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Horizontal, SeparationOverride = 4 };
+        barkRow.AddChild(new Label { Text = Loc.GetString("director-disguise-bark") });
+        _bark = new OptionButton { HorizontalExpand = true };
+        _bark.OnItemSelected += args =>
+        {
+            _bark.SelectId(args.Id);
+            if (args.Id < 0 || args.Id >= _barks.Count)
+                return;
+            _barkId = _barks[args.Id].Id;
+            _pickedBark = true;
+        };
+        barkRow.AddChild(_bark);
+        var putOnBark = new Button { Text = Loc.GetString("director-disguise-bark-apply") };
+        putOnBark.OnPressed += _ => SendMessage(new DirectorDisguiseBarkMessage(_barkId));
+        barkRow.AddChild(putOnBark);
+        box.AddChild(barkRow);
 
         var hint = new RichTextLabel();
         hint.SetMessage(Loc.GetString("director-disguise-hint"));
@@ -486,6 +508,33 @@ public sealed class DirectorDisguiseBoundUserInterface(EntityUid owner, Enum uiK
         _accent.SelectId(Math.Max(0, index));
     }
 
+    /// <summary>The Institute voices the server offers, with the one they speak with picked out (user, 2026-12-28).</summary>
+    private void FillBarks(DirectorDisguiseBoundUiState s)
+    {
+        if (_bark == null)
+            return;
+
+        if (!_barks.Select(b => b.Id).SequenceEqual(s.Barks.Select(b => b.Id)))
+        {
+            _bark.Clear();
+            _barks.Clear();
+            foreach (var bark in s.Barks)
+            {
+                _bark.AddItem(bark.Name, _barks.Count);
+                _barks.Add(bark);
+            }
+        }
+
+        if (_barks.Count == 0)
+            return;
+
+        _barkId ??= s.Bark ?? _barks[0].Id;
+        if (!_pickedBark)
+            _barkId = s.Bark ?? _barks[0].Id;
+        var index = _barks.FindIndex(b => b.Id == _barkId);
+        _bark.SelectId(Math.Max(0, index));
+    }
+
     private void FillSaved(DirectorDisguiseBoundUiState s)
     {
         if (_savedTitle == null || _save == null || _savedList == null)
@@ -544,6 +593,7 @@ public sealed class DirectorDisguiseBoundUserInterface(EntityUid owner, Enum uiK
         FillPeople(s.People);
         FillSaved(s);
         FillAccents(s);
+        FillBarks(s);
         if (_current != null)
             _current.Text = Loc.GetString("director-disguise-current", ("name", s.CurrentName));
         if (_real != null)
