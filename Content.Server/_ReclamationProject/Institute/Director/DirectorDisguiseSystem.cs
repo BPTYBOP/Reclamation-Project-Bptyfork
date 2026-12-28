@@ -3,6 +3,7 @@ using System.Linq;
 using Content.Server.Forensics;
 using Content.Server.IdentityManagement;
 using Content.Server.PDA;
+using Content.Server._ReclamationProject.Speech;
 using Content.Shared._ReclamationProject.Institute.Director;
 using Content.Shared.Access.Components;
 using Content.Shared.Access.Systems;
@@ -12,6 +13,7 @@ using Content.Shared.PDA;
 using Content.Shared.Popups;
 using Content.Shared.Preferences;
 using Robust.Server.GameObjects;
+using Content.Shared._NC.Speech.Synthesis;
 using Content.Shared._NC.TTS;
 using Content.Shared.Humanoid.Prototypes;
 using Content.Shared.IdentityManagement;
@@ -44,6 +46,9 @@ public sealed partial class DirectorDisguiseSystem : EntitySystem
     {
         base.Initialize();
         SubscribeLocalEvent<DirectorDisguiseComponent, MapInitEvent>(OnMapInit);
+        // Institute members get the disguise when they join the network, after they have already spawned
+        // (user, 2026-12-28), so the button has to be handed out then too.
+        SubscribeLocalEvent<DirectorDisguiseComponent, ComponentStartup>(OnStartup);
         SubscribeLocalEvent<DirectorDisguiseComponent, ComponentShutdown>(OnShutdown);
         SubscribeLocalEvent<DirectorDisguiseComponent, OpenDirectorDisguiseEvent>(OnOpen);
         SubscribeLocalEvent<DirectorDisguiseComponent, DirectorDisguiseRandomMessage>((ent, comp, _) => RandomLook((ent, comp)));
@@ -51,8 +56,17 @@ public sealed partial class DirectorDisguiseSystem : EntitySystem
         SubscribeLocalEvent<DirectorDisguiseComponent, DirectorDisguiseRevertMessage>((ent, comp, _) => Revert((ent, comp)));
         SubscribeLocalEvent<DirectorDisguiseComponent, DirectorDisguiseLookMessage>((ent, comp, args) => PickLook((ent, comp), args));
         SubscribeLocalEvent<DirectorDisguiseComponent, DirectorDisguiseRefreshMessage>((ent, comp, _) => SendState((ent, comp)));
+        SubscribeLocalEvent<DirectorDisguiseComponent, DirectorDisguiseAccentMessage>((ent, comp, args) => PutOnAccent((ent, comp), args.Accent));
+        SubscribeLocalEvent<DirectorDisguiseComponent, DirectorDisguiseBarkMessage>((ent, comp, args) => PutOnBark((ent, comp), args.Bark));
         InitializeSaved();
         InitializeProtected();
+    }
+
+    private void OnStartup(Entity<DirectorDisguiseComponent> ent, ref ComponentStartup args)
+    {
+        // Already up and walking around: this was handed to them mid-round, so MapInit is long past.
+        if (ent.Comp.Action == null && MetaData(ent).EntityLifeStage >= EntityLifeStage.MapInitialized)
+            _actions.AddAction(ent, ref ent.Comp.Action, ent.Comp.ActionProto);
     }
 
     private void OnMapInit(Entity<DirectorDisguiseComponent> ent, ref MapInitEvent args)
@@ -80,7 +94,7 @@ public sealed partial class DirectorDisguiseSystem : EntitySystem
     {
         _ui.SetUiState(ent.Owner, DirectorDisguiseUiKey.Key,
             new DirectorDisguiseBoundUiState(Name(ent), ent.Comp.OriginalName, ent.Comp.Disguised, CopyablePeople(ent),
-                SavedNames(ent), MaxSaved));
+                SavedNames(ent), MaxSaved, Accents(), ent.Comp.Accent, Barks(), WornBark(ent)));
     }
 
     /// <summary>
@@ -208,6 +222,8 @@ public sealed partial class DirectorDisguiseSystem : EntitySystem
             profile = profile.WithVoice(voice);
         if (look.BarkVoice is { } bark && _proto.HasIndex<Content.Shared._NC.Speech.Synthesis.BarkPrototype>(bark))
             profile = profile.WithBarkVoice(bark);
+        if (look.Accent is { } accent)
+            SetAccent(ent, accent);
 
         _humanoid.LoadProfile(ent, profile, humanoid);
 
@@ -228,6 +244,100 @@ public sealed partial class DirectorDisguiseSystem : EntitySystem
         }
         _popup.PopupEntity(Loc.GetString("director-disguise-new-look"), ent, ent);
         return true;
+    }
+
+    /// <summary>Every accent the picker can offer, plain speech first (user, 2026-12-28).</summary>
+    public List<DirectorDisguiseChoice> Accents()
+    {
+        return _proto.EnumeratePrototypes<ReclamationAccentPrototype>()
+            .OrderBy(a => a.Order)
+            .ThenBy(a => Loc.GetString(a.Name))
+            .Select(a => new DirectorDisguiseChoice(a.ID, Loc.GetString(a.Name)))
+            .ToList();
+    }
+
+    /// <summary>The accent button in the disguise window: put one on right away (user, 2026-12-28).</summary>
+    /// <summary>
+    /// The Institute's own voices, their own first. They are not in character setup: this window is the only way
+    /// anyone wears one (user, 2026-12-28).
+    /// </summary>
+    public List<DirectorDisguiseChoice> Barks()
+    {
+        var list = new List<DirectorDisguiseChoice> { new(string.Empty, Loc.GetString("director-disguise-bark-own")) };
+        list.AddRange(_proto.EnumeratePrototypes<BarkPrototype>()
+            .Where(b => b.Institute)
+            .OrderBy(b => b.Name)
+            .Select(b => new DirectorDisguiseChoice(b.ID, b.Name)));
+        return list;
+    }
+
+    /// <summary>The Institute voice they speak with, or null when it is their own.</summary>
+    public string? WornBark(Entity<DirectorDisguiseComponent> ent)
+    {
+        if (!TryComp<HumanoidAppearanceComponent>(ent, out var humanoid))
+            return null;
+
+        return _proto.TryIndex<BarkPrototype>(humanoid.BarkVoice, out var bark) && bark.Institute
+            ? humanoid.BarkVoice.Id
+            : null;
+    }
+
+    /// <summary>Put one of the Institute's voices on, or an empty id to go back to their own.</summary>
+    public void PutOnBark(Entity<DirectorDisguiseComponent> ent, string? bark)
+    {
+        if (!TryComp<HumanoidAppearanceComponent>(ent, out var humanoid))
+            return;
+
+        ent.Comp.OriginalBark ??= humanoid.BarkVoice.Id;
+
+        if (string.IsNullOrEmpty(bark))
+        {
+            _humanoid.SetBarkVoice(ent, ent.Comp.OriginalBark, humanoid);
+            _popup.PopupEntity(Loc.GetString("director-disguise-bark-off"), ent, ent);
+            SendState(ent);
+            return;
+        }
+
+        // Only the Institute's own voices, so nobody picks a voice this window never offered.
+        if (!_proto.TryIndex<BarkPrototype>(bark, out var proto) || !proto.Institute)
+            return;
+
+        _humanoid.SetBarkVoice(ent, bark, humanoid);
+        _popup.PopupEntity(Loc.GetString("director-disguise-bark-on", ("bark", proto.Name)), ent, ent);
+        SendState(ent);
+    }
+
+    public void PutOnAccent(Entity<DirectorDisguiseComponent> ent, string? accent)
+    {
+        SetAccent(ent, accent);
+        _popup.PopupEntity(
+            ent.Comp.Accent is { } worn && _proto.TryIndex<ReclamationAccentPrototype>(worn, out var proto)
+                ? Loc.GetString("director-disguise-accent-on", ("accent", Loc.GetString(proto.Name)))
+                : Loc.GetString("director-disguise-accent-off"),
+            ent, ent);
+        SendState(ent);
+    }
+
+    /// <summary>
+    /// Put an accent on them, or take the one they have off. Null or an accent with nothing in it is plain speech.
+    /// </summary>
+    public void SetAccent(Entity<DirectorDisguiseComponent> ent, string? accent)
+    {
+        if (accent != null && !_proto.HasIndex<ReclamationAccentPrototype>(accent))
+            return;
+
+        if (ent.Comp.Accent is { } old && _proto.TryIndex<ReclamationAccentPrototype>(old, out var worn))
+            EntityManager.RemoveComponents(ent, worn.Components);
+
+        ent.Comp.Accent = null;
+        if (accent == null || !_proto.TryIndex<ReclamationAccentPrototype>(accent, out var put))
+            return;
+
+        if (put.Components.Count > 0)
+        {
+            EntityManager.AddComponents(ent, put.Components);
+            ent.Comp.Accent = accent;
+        }
     }
 
     /// <summary>Plain text only, same length limit as a character name.</summary>
@@ -269,6 +379,9 @@ public sealed partial class DirectorDisguiseSystem : EntitySystem
             print.Fingerprint = ent.Comp.OriginalFingerprint;
         ent.Comp.Disguised = false;
         ent.Comp.FaceChanged = false;
+        SetAccent(ent, null);
+        if (ent.Comp.OriginalBark is { } ownBark && TryComp<HumanoidAppearanceComponent>(ent, out var voice))
+            _humanoid.SetBarkVoice(ent, ownBark, voice);
         Rename(ent, name);
         _popup.PopupEntity(Loc.GetString("director-disguise-back"), ent, ent);
         return true;
