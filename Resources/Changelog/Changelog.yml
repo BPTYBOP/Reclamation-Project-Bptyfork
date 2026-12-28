@@ -17175,3 +17175,17 @@ Entries:
   time: '2026-12-28T08:13:34.0000000+00:00'
   url: https://github.com/BluCottonCandy/Reclamation-Project/pull/404
   id: 6830
+- author: BluCottonCandy
+  changes:
+    - type: Fix
+      message: Animal and Pack companions follow more closely and teleport back when left behind or repeatedly unable to reach you.
+  time: '2026-12-28T08:30:10.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/405
+  id: 6831
+- author: BluCottonCandy
+  changes:
+    - type: Fix
+      message: Revived animal and Pack companions no longer disappear when their old corpse cleanup timer expires.
+  time: '2026-12-28T08:30:25.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/406
+  id: 6832
