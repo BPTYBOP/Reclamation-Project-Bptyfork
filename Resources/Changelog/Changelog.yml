@@ -17131,3 +17131,12 @@ Entries:
   time: '2026-12-28T04:08:36.0000000+00:00'
   url: https://github.com/BluCottonCandy/Reclamation-Project/pull/398
   id: 6824
+- author: BluCottonCandy
+  changes:
+    - type: Fix
+      message: Operator stealth suits now drop their cloak when you retract the helmet or remove the armor. The cloak action requires the matching helmet and suit to be worn together.
+    - type: Fix
+      message: Decommissioned Operator stealth suits and helmets can no longer grant invisibility.
+  time: '2026-12-28T04:35:46.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/399
+  id: 6825
