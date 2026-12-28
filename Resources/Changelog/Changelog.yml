@@ -17210,3 +17210,28 @@ Entries:
   time: '2026-12-28T08:51:32.0000000+00:00'
   url: https://github.com/BluCottonCandy/Reclamation-Project/pull/409
   id: 6835
+- author: riptidetheshark87-tech
+  changes:
+    - type: Add
+      message: Added atom cats t60  (by nerbistheword2 on discord)
+    - type: Add
+      message: hunting shotgun
+    - type: Add
+      message: atom cats combat armor
+    - type: Remove
+      message: tattoo artist roundstart PA
+    - type: Tweak
+      message: greaser kit
+    - type: Tweak
+      message: muscle kit
+    - type: Tweak
+      message: tattoo artist kit
+    - type: Tweak
+      message: rocker kit
+    - type: Remove
+      message: placeholder atom cats PAs
+    - type: Remove
+      message: atom cats stencil can
+  time: '2026-12-28T16:01:13.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/397
+  id: 6836
