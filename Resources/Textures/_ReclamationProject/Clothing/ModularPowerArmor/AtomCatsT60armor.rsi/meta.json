@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "license": "CC-BY-NC-SA-3.0",
+  "copyright": "created for reclaimation by nerbistheword2(discord)",
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "states": [
+    {
+      "name": "chest",
+      "directions": 4
+    },
+    {
+      "name": "chest-item"
+    },
+    {
+      "name": "pauldrons",
+      "directions": 4
+    },
+    {
+      "name": "pauldrons-item"
+    },
+    {
+      "name": "helmet",
+      "directions": 4
+    },
+    {
+      "name": "helmet-item"
+    },
+    {
+      "name": "Icon"
+    },
+    {
+      "name": "gloves",
+      "directions": 4
+    },
+    {
+      "name": "gloves-item"
+    },
+    {
+      "name": "equipped-OUTERCLOTHING",
+      "directions": 4
+    }
+  ]
+}

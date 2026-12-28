@@ -43,6 +43,46 @@
     sprite: _ReclamationProject/Clothing/AtomCats/boots.rsi
 
 - type: entity
+  parent: N14FalloutArmorBase
+  id: ReclamationOuterArmorCombatCats
+  name: Atom Cats Combat Armor
+  description: A suit of combat armor that's used in combat by Cats, a copper cat is painted on the back.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Clothing/AtomCats/CatsCombat.rsi
+  - type: Clothing
+    sprite: _ReclamationProject/Clothing/AtomCats/CatsCombat.rsi
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.75
+        Slash: 0.75
+        Piercing: 0.7
+        Heat: 0.7
+    priceMultiplier: 0.3
+  - type: ExplosionResistance
+    damageCoefficient: 0.8
+
+- type: entity
+  parent: N14ClothingHeadHatBaseHelmetMetal
+  id: ReclaimationOuterArmorCombatHelmetCats
+  name: Atom Cats Combat Helmet
+  description: A ballistic helmet of the pre-war era, fit with an orange stripe.
+  components:
+  - type: Sprite
+    sprite: _ReclamationProject/Clothing/AtomCats/CatsCombatHelmet.rsi
+  - type: Clothing
+    sprite: _ReclamationProject/Clothing/AtomCats/CatsCombatHelmet.rsi
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.9
+        Slash: 0.9
+        Piercing: 0.9
+        Heat: 0.9
+    priceMultiplier: 0.5
+
+- type: entity
   parent: N14IDCard
   id: AtomCatsGaragePass
   name: Atom Cats switchblade ID
@@ -98,6 +138,7 @@
   id: AtomCatsGarageGear
   abstract: true
   equipment:
+    outerClothing: AtomCatsCut
     jumpsuit: AtomCatsCoveralls
     ears: AtomCatsHeadset
     eyes: AtomCatsShades
@@ -113,80 +154,76 @@
     outerClothing: AtomCatsCut
     belt: N14ClothingBeltUtilityFilled
   storage:
-    back: [AtomCatsStencilCan]
+    back: 
 
 - type: startingGear
   parent: AtomCatsGarageGear
   id: AtomCatsArmoredGear
   abstract: true
   storage:
-    back: [AtomCatsCut, AtomCatsStencilCan]
+    back: [AtomCatsCut]
 
 - type: startingGear
-  parent: AtomCatsArmoredGear
+  parent: AtomCatsGarageGear
   id: AtomCatsRedGear
   equipment:
     outerClothing: AtomCatsT45Red
 
 - type: startingGear
-  parent: AtomCatsArmoredGear
-  id: AtomCatsBlueGear
-  equipment:
-    outerClothing: AtomCatsT45Blue
-
-- type: startingGear
-  parent: AtomCatsStreetGear
+  parent: AtomCatsGarageGear
   id: AtomCatsLookoutGear
   equipment:
     pocket2: AtomCatsLookoutKitSelector
 
 - type: startingGear
-  parent: AtomCatsStreetGear
+  parent: AtomCatsGarageGear
   id: AtomCatsGreaserGear
-  equipment:
+  equipment: 
     pocket2: AtomCatsGreaserKitSelector
 
 - type: startingGear
-  parent: AtomCatsRedGear
+  parent: AtomCatsGarageGear
   id: AtomCatsMuscleGear
   equipment:
+    outerClothing: AtomCatsT45Red
     belt: N14ClothingBeltUtilityFilled
     pocket2: AtomCatsMuscleKitSelector
 
 - type: startingGear
-  parent: AtomCatsArmoredGear
+  parent: AtomCatsGarageGear
   id: AtomCatsTattooArtistGear
   equipment:
-    outerClothing: AtomCatsT45Medic
+    outerClothing: AtomCatsCut
     pocket1: AtomCatsCompactStretcher
     pocket2: AtomCatsTattooArtistKitSelector
   storage:
-    back: [AtomCatsCut, AtomCatsStencilCan, N14MagazineTabooTattoos, Welder]
+    back: [AtomCatsCut, N14MagazineTabooTattoos, Welder]
 
 - type: startingGear
-  parent: AtomCatsBlueGear
+  parent: AtomCatsGarageGear
   id: AtomCatsRockerGear
   equipment:
-    belt: N14ClothingBeltUtilityFilled
-    pocket2: AtomCatsRockerKitSelector
+     outerclothing: AtomCatsT45Red
+     belt: N14ClothingBeltUtilityFilled
+     pocket2: AtomCatsRockerKitSelector
 
 - type: startingGear
-  parent: AtomCatsArmoredGear
+  parent: AtomCatsGarageGear
   id: AtomCatsHotRodGear
   equipment:
-    outerClothing: AtomCatsT45Lowrider
+    outerClothing: AtomCatsT45Red
     belt: N14ClothingBeltUtilityFilled
     pocket2: AtomCatsHotRodKitSelector
 
 - type: startingGear
-  parent: AtomCatsBlueGear
+  parent: AtomCatsGarageGear
   id: AtomCatsUnderbossGear
   equipment:
     belt: N14ClothingBeltUtilityFilled
     pocket2: AtomCatsUnderbossKitSelector
 
 - type: startingGear
-  parent: AtomCatsRedGear
+  parent: AtomCatsGarageGear
   id: AtomCatsBossGear
   equipment:
     belt: N14ClothingBeltUtilityFilled

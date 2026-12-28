@@ -9,7 +9,7 @@
     layers:
     - state: 'off'
       color: '#50b8b0'
-    - sprite: _ReclamationProject/Clothing/AtomCats/red.rsi
+    - sprite: _ReclamationProject/Clothing/ModularPowerArmor/AtomCatsT60Armor.rsi
       state: helmet-item
       offset: 0,0.18
   - type: AccessReader
@@ -35,7 +35,8 @@
       N14WeaponSMGAmerican180: 35
       N14WeaponSMG10mmSuppressed: 40
       N14WeaponRifle762Marksman: 40
-      N14WeaponRevolver45-70Handcannon: 40
+      N14WeaponRevolver45-70Hunter: 40
+      ReclaimationWeaponShotgunHunting: 30
       AtomCatsRailroadRifle: 50
       N14WeaponSniper44LeverCarbine: 60
       N14WeaponRevolver44Magnum: 70
@@ -46,6 +47,8 @@
       ClothingHandsGlovesColorYellow: 20
       AtomCatsCompactStretcher: 35
       AtomCatsMedicalBandolier: 35
+      ReclaimationOuterArmorCombatHelmetCats: 10
+      ReclamationOuterArmorCombatCats: 10
       N14HandheldHealthAnalyzer: 35
       ReclamationTrainingManualCPR: 35
       ReclamationClothingBeltSurgicalFilled: 35
@@ -93,13 +96,15 @@
     price: 10
   - proto: N14WeaponShotgunAuto
     price: 50
+  - proto: ReclaimationWeaponShotgunHunting
+    price: 90
   - proto: N14WeaponSMGAmerican180
     price: 100
   - proto: N14WeaponSMG10mmSuppressed
     price: 75
   - proto: N14WeaponRifle762Marksman
     price: 100
-  - proto: N14WeaponRevolver45-70Handcannon
+  - proto: N14WeaponRevolver45-70Hunter
     price: 50
   - proto: AtomCatsRailroadRifle
     price: 100
@@ -132,6 +137,10 @@
     price: 10
   - proto: AtomCatsBoots
     price: 10
+  - proto: ReclaimationOuterArmorCombatHelmetCats
+    price: 50
+  - proto: ReclamationOuterArmorCombatCats
+    price: 100
 
 - type: storeCategoryStructured
   id: ReclamationSupplyAtomCatsAmmunition
@@ -188,8 +197,6 @@
   entries:
   - proto: WastelandPowerArmor
     price: 150
-  - proto: AtomCatsStencilCan
-    price: 25
   - proto: AtomCatsHeadset
     price: 10
   - proto: N14ClothingBeltUtilityFilled
