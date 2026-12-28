@@ -17071,3 +17071,12 @@ Entries:
   time: '2026-12-27T23:10:30.0000000+00:00'
   url: https://github.com/BluCottonCandy/Reclamation-Project/pull/392
   id: 6820
+- author: BluCottonCandy
+  changes:
+    - type: Tweak
+      message: All seven Operator ranks now start with a Pip-Boy loaded with their own dog tags.
+    - type: Fix
+      message: Operator maps now track dog tags even when worn separately, stored, dropped or stolen.
+  time: '2026-12-28T01:14:21.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/393
+  id: 6821
