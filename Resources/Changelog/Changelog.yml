@@ -17161,3 +17161,10 @@ Entries:
   time: '2026-12-28T07:13:22.0000000+00:00'
   url: https://github.com/BluCottonCandy/Reclamation-Project/pull/402
   id: 6828
+- author: BluCottonCandy
+  changes:
+    - type: Fix
+      message: Combat mode now also checks the active stealth helmet before playing its activation sound.
+  time: '2026-12-28T08:01:03.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/403
+  id: 6829
