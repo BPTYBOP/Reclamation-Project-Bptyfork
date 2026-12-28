@@ -17253,3 +17253,10 @@ Entries:
   time: '2026-12-28T18:22:05.0000000+00:00'
   url: https://github.com/BluCottonCandy/Reclamation-Project/pull/412
   id: 6838
+- author: BluCottonCandy
+  changes:
+    - type: Tweak
+      message: Polyglot now costs 3 trait points instead of 9.
+  time: '2026-12-28T19:39:41.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/413
+  id: 6839
