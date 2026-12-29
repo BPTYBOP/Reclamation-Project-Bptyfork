@@ -270,14 +270,13 @@ public sealed class ScanBlockerAndBleedingTest
         Button Button(string text)
         {
             var window = pair.Client.ResolveDependency<IUserInterfaceManager>().WindowRoot.Children.OfType<BioMonitorWindow>().Single();
-            return Find(window).Single(b => b.Text == Loc.GetString(text));
+            return Find(window).SingleOrDefault(b => b.Text == Loc.GetString(text) && b.Visible);
         }
 
         await pair.Client.WaitAssertion(() =>
         {
-            var button = Button("bio-monitor-stop-bleed");
-            Assert.That(button.Visible, "the button doesn't show");
-            button.OnPressed += _ => { };
+            var button = Button("bio-monitor-fix-do-internal"); // in the HEAL YOURSELF list
+            Assert.That(button, Is.Not.Null, "the button doesn't show");
             Press(button);
         });
         await pair.RunTicksSync(10);
@@ -290,7 +289,7 @@ public sealed class ScanBlockerAndBleedingTest
             Assert.That(em.System<TraumaSystem>().HasInternalBleeding(person), Is.False);
             Assert.That(em.HasComponent<PackedWoundComponent>(person), Is.False);
         });
-        await pair.Client.WaitAssertion(() => Assert.That(Button("bio-monitor-stop-bleed").Visible, Is.False, "the button stays after the bleeding stopped"));
+        await pair.Client.WaitAssertion(() => Assert.That(Button("bio-monitor-fix-do-internal"), Is.Null, "the button stays after the bleeding stopped"));
 
         await pair.CleanReturnAsync();
     }
