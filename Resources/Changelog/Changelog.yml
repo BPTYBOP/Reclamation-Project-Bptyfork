@@ -17452,3 +17452,12 @@ Entries:
   time: '2026-12-29T19:11:08.0000000+00:00'
   url: https://github.com/BluCottonCandy/Reclamation-Project/pull/430
   id: 6855
+- author: BluCottonCandy
+  changes:
+    - type: Add
+      message: Russian Accent is available under Speech perks.
+    - type: Tweak
+      message: Characters can select up to 20 perks, up from 14. The point budget is unchanged.
+  time: '2026-12-29T20:03:29.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/431
+  id: 6856
