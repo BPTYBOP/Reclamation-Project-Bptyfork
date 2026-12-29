@@ -17430,3 +17430,10 @@ Entries:
   time: '2026-12-29T06:36:21.0000000+00:00'
   url: https://github.com/BluCottonCandy/Reclamation-Project/pull/427
   id: 6853
+- author: BluCottonCandy
+  changes:
+    - type: Fix
+      message: The Atom Cats garage vendor now displays the Hot Rod T-60 helmet instead of an ERROR sprite.
+  time: '2026-12-29T06:46:30.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/428
+  id: 6854
