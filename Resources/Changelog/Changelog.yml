@@ -17437,3 +17437,18 @@ Entries:
   time: '2026-12-29T06:46:30.0000000+00:00'
   url: https://github.com/BluCottonCandy/Reclamation-Project/pull/428
   id: 6854
+- author: BluCottonCandy
+  changes:
+    - type: Add
+      message: Operator night vision goggles now display the Operator job icon above fellow Operators, even while cloaked.
+    - type: Tweak
+      message: Bunkered Operator night vision goggles become permanently cosmetic.
+    - type: Tweak
+      message: Operator exchange radio jammers now come with a permanently sealed microreactor cell.
+    - type: Add
+      message: Phantom, Revenant, Shade and Spectre now receive Chinese stealth suits with built-in invisibility chips and sealed, self-recharging microreactor cells. Attacking briefly reveals the wearer.
+    - type: Add
+      message: Shade receives free CPR training. All Operators can buy handcuffs from the Ghost tab for 25 caps.
+  time: '2026-12-29T19:11:08.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/430
+  id: 6855
