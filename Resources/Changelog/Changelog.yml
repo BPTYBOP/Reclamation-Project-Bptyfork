@@ -17383,3 +17383,34 @@ Entries:
   time: '2026-12-29T03:42:29.0000000+00:00'
   url: https://github.com/BluCottonCandy/Reclamation-Project/pull/424
   id: 6850
+- author: aftermath434
+  changes:
+    - type: Add
+      message: You can now heal all the way from the bio-monitor without surgery. Stimpaks, Super Stimpaks and doctor's bags used there also fix organs, weak limbs and packed chests.
+    - type: Add
+      message: You can now cut off limbs, put them back on, take out organs and put them in from the bio-monitor, on yourself or on a patient. Ordinary surgery still works too.
+    - type: Add
+      message: You can now repair a patient's organs from the bio-monitor.
+    - type: Add
+      message: Added a "Heal yourself" list to the bio-monitor. It shows everything wrong with your body, with a button to fix each problem or what you need for it.
+    - type: Add
+      message: Added bio-monitor minigames for stitches, burn cream, tourniquets, drips, Stimpaks, antidotes, Med-X, syringes, splints, cleaning wounds and self-surgery.
+    - type: Add
+      message: Bandaging your chest or head is now a different minigame from bandaging a limb.
+    - type: Add
+      message: Added a "Normal way" button that skips the minigame and uses the item like always.
+    - type: Add
+      message: Wounds can now get infected by dirty gauze or by pulling things out with bare hands.
+    - type: Add
+      message: Added the antiseptic bottle, which cleans infected wounds. Craft it from ethanol and cloth, or find it in medical loot.
+    - type: Add
+      message: The bio-monitor now shows pain, bleeding speed, breathing, Rad-X, RadAway, addiction and infections.
+    - type: Tweak
+      message: Treating yourself with a minigame now heals about twice as much as the ordinary way when done well, and also heals the limb itself.
+    - type: Tweak
+      message: Items of the same kind now share one box in the bio-monitor's item bar.
+    - type: Tweak
+      message: Pulling something out of yourself now takes a hemostat out of your bag by itself.
+  time: '2026-12-29T04:27:20.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/426
+  id: 6851
