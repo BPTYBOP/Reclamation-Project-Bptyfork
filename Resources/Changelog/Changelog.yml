@@ -17421,3 +17421,12 @@ Entries:
   time: '2026-12-29T05:28:33.0000000+00:00'
   url: https://github.com/BluCottonCandy/Reclamation-Project/pull/423
   id: 6852
+- author: BluCottonCandy
+  changes:
+    - type: Add
+      message: Operators now spawn in their own Wendover bunker at round start and late join.
+    - type: Add
+      message: Operator dog tags open the bunker doors and shutters. The locksmith’s guide can assign Operator Ghost access with an authorized ID.
+  time: '2026-12-29T06:36:21.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/427
+  id: 6853
