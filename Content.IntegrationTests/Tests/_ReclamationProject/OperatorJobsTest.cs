@@ -22,8 +22,8 @@ public sealed class OperatorJobsTest
             var medical = new[] { "N14Stimpak", "N14CleanGauze10", "N14RadAwayBloodbag", "ReclamationDoctorsBag" };
             var expected = new HashSet<string>(medical)
             {
-                "OperatorsAssaultCarrier", "RadioJammer", "OperatorsBreachArmor", "OperatorsBreachHelmet",
-                "PowerDrill", "OperatorsJawsOfLife", "N14Welder"
+                "OperatorsAssaultCarrier", "OperatorsRadioJammer", "OperatorsBreachArmor", "OperatorsBreachHelmet",
+                "PowerDrill", "OperatorsJawsOfLife", "N14Welder", "Handcuffs"
             };
             var listings = prototypes.EnumeratePrototypes<ListingPrototype>()
                 .Where(l => l.Cost.ContainsKey("OperatorCaps")).ToArray();
@@ -35,6 +35,18 @@ public sealed class OperatorJobsTest
                 var exchange = job.Special.OfType<AddOperatorExchangeSpecial>().Single();
                 Assert.That(gear.Equipment["mask"].Id, Is.EqualTo("ClothingMaskGasSyndicate"), rank);
                 Assert.That(gear.Equipment["id"].Id, Is.EqualTo("Operators" + rank + "PipBoy"), rank);
+                var armor = rank switch
+                {
+                    "Wraith" or "Spirit" => "OperatorsCommandStealthSuit",
+                    "Ghost" => "OperatorsLightArmor",
+                    _ => "OperatorsChineseStealthSuit"
+                };
+                Assert.That(gear.Equipment["outerClothing"].Id, Is.EqualTo(armor), rank);
+                // The former starting coats remain optional purchases.
+                if (rank == "Phantom")
+                    expected.Add("OperatorsShadeArmor");
+                if (rank == "Revenant")
+                    expected.Add("OperatorsInfiltratorCoat");
                 if (rank == "Shade")
                     expected.UnionWith(new[] { "OperatorsSurgicalBelt", "N14Pipboy" });
                 if (rank == "Spectre")
@@ -56,7 +68,7 @@ public sealed class OperatorJobsTest
                         "OperatorsBreachArmor" => 250,
                         "ClothingOuterVestWeb" => 200,
                         "OperatorsBreachHelmet" => 20,
-                        "PowerDrill" or "OperatorsJawsOfLife" or "N14Welder" => 25,
+                        "PowerDrill" or "OperatorsJawsOfLife" or "N14Welder" or "Handcuffs" => 25,
                         _ when medical.Contains(product) => 25,
                         _ when product.Contains("Magazine") && !product.StartsWith("MagazineBox") => 20,
                         _ => 40

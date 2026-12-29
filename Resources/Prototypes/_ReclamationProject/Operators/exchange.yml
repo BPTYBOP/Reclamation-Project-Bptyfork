@@ -95,7 +95,7 @@
 
 - type: listing
   id: OperatorBuyClothingEyesNightVisionGoggles
-  productEntity: ClothingEyesNightVisionGoggles
+  productEntity: OperatorsNightVisionGoggles
   cost:
     OperatorCaps: 40
   categories: [OperatorStockGhost]
@@ -284,11 +284,11 @@
   categories: [OperatorStockShade]
 
 - type: listing
-  id: OperatorBuyOperatorsWraithStealthSuit
-  productEntity: OperatorsWraithStealthSuit
+  id: OperatorBuyOperatorsChineseStealthSuit
+  productEntity: OperatorsChineseStealthSuit
   cost:
     OperatorCaps: 40
-  categories: [OperatorStockShade]
+  categories: [OperatorStockPhantom]
 
 - type: listing
   id: OperatorBuyN14Pipboy
@@ -468,9 +468,30 @@
     OperatorCaps: 25
   categories: [OperatorStockGhost]
 
+- type: entity
+  parent: RadioJammer
+  id: OperatorsRadioJammer
+  description: Disrupts nearby outgoing radio communications and suit sensors. Its microreactor cell is permanently sealed inside.
+  components:
+  - type: ItemSlots
+    slots:
+      cell_slot:
+        name: power-cell-slot-component-slot-name-default
+        startingItem: PowerCellMicroreactor
+        locked: true
+        disableEject: true
+        swap: false
+
+- type: listing
+  id: OperatorBuyHandcuffs
+  productEntity: Handcuffs
+  cost:
+    OperatorCaps: 25
+  categories: [OperatorStockGhost]
+
 - type: listing
   id: OperatorBuyRadioJammer
-  productEntity: RadioJammer
+  productEntity: OperatorsRadioJammer
   cost:
     OperatorCaps: 40
   categories: [OperatorStockGhost]

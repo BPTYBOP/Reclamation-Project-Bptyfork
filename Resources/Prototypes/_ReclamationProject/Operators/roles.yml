@@ -28,6 +28,7 @@
   - !type:AddComponentSpecial
     components:
     - type: OperatorTracker
+    - type: OperatorJobMarker
     - type: OperatorContractIssuer
       ledgerAccess: true
     - type: OperatorSmoke
@@ -71,6 +72,7 @@
   - !type:AddComponentSpecial
     components:
     - type: OperatorTracker
+    - type: OperatorJobMarker
     - type: OperatorContractIssuer
     - type: OperatorSmoke
     - type: OperatorTraps
@@ -113,6 +115,7 @@
   - !type:AddComponentSpecial
     components:
     - type: OperatorTracker
+    - type: OperatorJobMarker
     - type: OperatorContractIssuer
       ledgerAccess: true
     - type: OperatorSmoke
@@ -150,12 +153,13 @@
   access: [OperatorGhost, Operators]
   special:
   - !type:AddTraitSpecial
-    traits: [N14Sneak, N14Pickpocket]
+    traits: [N14Sneak, N14Pickpocket, N14CPRTraining]
   - !type:AddOperatorExchangeSpecial
     stock: [OperatorStockGhost, OperatorStockPhantom, OperatorStockRevenant, OperatorStockShade]
   - !type:AddComponentSpecial
     components:
     - type: OperatorTracker
+    - type: OperatorJobMarker
     - type: OperatorContractIssuer
     - type: OperatorSmoke
     - type: OperatorTraps
@@ -198,6 +202,7 @@
   - !type:AddComponentSpecial
     components:
     - type: OperatorTracker
+    - type: OperatorJobMarker
     - type: OperatorContractIssuer
     - type: OperatorSmoke
     - type: OperatorTraps
@@ -240,6 +245,7 @@
   - !type:AddComponentSpecial
     components:
     - type: OperatorTracker
+    - type: OperatorJobMarker
     - type: OperatorContractIssuer
       ledgerAccess: true
     - type: OperatorSmoke
@@ -283,6 +289,7 @@
   - !type:AddComponentSpecial
     components:
     - type: OperatorTracker
+    - type: OperatorJobMarker
     - type: OperatorContractIssuer
     - type: OperatorSmoke
     - type: OperatorTraps

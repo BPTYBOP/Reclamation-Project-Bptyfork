@@ -5,7 +5,7 @@
     ears: OperatorsHeadset
     belt: ClothingBeltMilitaryWebbing
     neck: M14ClothingNeckLegionTreasurer
-    eyes: ClothingEyesNightVisionGoggles
+    eyes: OperatorsNightVisionGoggles
     gloves: N14ClothingHandsGlovesCombat
     shoes: OperatorsKnifeBoots
     mask: ClothingMaskGasSyndicate
@@ -35,7 +35,7 @@
     head: OperatorsCombatHelmetMK2
     ears: OperatorsHeadset
     belt: ClothingBeltMilitaryWebbing
-    eyes: ClothingEyesNightVisionGoggles
+    eyes: OperatorsNightVisionGoggles
     gloves: N14ClothingHandsGlovesCombat
     shoes: OperatorsKnifeBoots
     mask: ClothingMaskGasSyndicate
@@ -62,14 +62,14 @@
     ears: OperatorsHeadset
     belt: ClothingBeltMilitaryWebbing
     neck: M14ClothingNeckLegionTreasurer
-    eyes: ClothingEyesNightVisionGoggles
+    eyes: OperatorsNightVisionGoggles
     gloves: N14ClothingHandsGlovesCombat
     shoes: OperatorsKnifeBoots
     mask: ClothingMaskGasSyndicate
     id: OperatorsSpectrePipBoy
     jumpsuit: OperatorsFieldJumpsuit
     back: N14ClothingBackpackSatchelExplorer
-    outerClothing: OperatorsWraithStealthSuit
+    outerClothing: OperatorsChineseStealthSuit
     suitstorage: OperatorsSpectreSniper
     pocket1: OperatorsHushPistol
   storage:
@@ -90,14 +90,14 @@
     head: OperatorsCombatHelmetMK2
     ears: OperatorsHeadset
     belt: ClothingBeltMilitaryWebbingMed
-    eyes: ClothingEyesNightVisionGoggles
+    eyes: OperatorsNightVisionGoggles
     gloves: N14ClothingHandsGlovesCombat
     shoes: OperatorsKnifeBoots
     mask: ClothingMaskGasSyndicate
     id: OperatorsShadePipBoy
     jumpsuit: OperatorsFieldJumpsuit
     back: N14ClothingBackpackSatchelExplorer
-    outerClothing: OperatorsWraithStealthSuit
+    outerClothing: OperatorsChineseStealthSuit
     suitstorage: OperatorsQuietLedger
     pocket1: OperatorsHushPistol
   storage:
@@ -120,14 +120,14 @@
     head: OperatorsCombatHelmetMK2
     ears: OperatorsHeadset
     belt: ClothingBeltMilitaryWebbing
-    eyes: ClothingEyesNightVisionGoggles
+    eyes: OperatorsNightVisionGoggles
     gloves: N14ClothingHandsGlovesCombat
     shoes: OperatorsKnifeBoots
     mask: ClothingMaskGasSyndicate
     id: OperatorsPhantomPipBoy
     jumpsuit: OperatorsFieldJumpsuit
     back: N14ClothingBackpackSatchelExplorer
-    outerClothing: OperatorsShadeArmor
+    outerClothing: OperatorsChineseStealthSuit
     suitstorage: N14WeaponSMG10mmSuppressed
     pocket1: N14WeaponPistol22lr
   storage:
@@ -147,7 +147,7 @@
     ears: OperatorsHeadset
     belt: ClothingBeltMilitaryWebbing
     neck: M14ClothingNeckLegionTreasurer
-    eyes: ClothingEyesNightVisionGoggles
+    eyes: OperatorsNightVisionGoggles
     gloves: N14ClothingHandsGlovesCombat
     shoes: OperatorsKnifeBoots
     mask: ClothingMaskGasSyndicate
@@ -177,14 +177,14 @@
     head: OperatorsCombatHelmetMK2
     ears: OperatorsHeadset
     belt: ClothingBeltMilitaryWebbing
-    eyes: ClothingEyesNightVisionGoggles
+    eyes: OperatorsNightVisionGoggles
     gloves: N14ClothingHandsGlovesCombat
     shoes: OperatorsKnifeBoots
     mask: ClothingMaskGasSyndicate
     id: OperatorsRevenantPipBoy
     jumpsuit: OperatorsFieldJumpsuit
     back: N14ClothingBackpackSatchelExplorer
-    outerClothing: OperatorsInfiltratorCoat
+    outerClothing: OperatorsChineseStealthSuit
     suitstorage: OperatorsQuietLedger
     pocket1: OperatorsHushPistol
   storage:
@@ -254,3 +254,11 @@
   components:
   - type: Pda
     id: OperatorsRevenantLedgerToken
+
+- type: entity
+  parent: ClothingEyesNightVisionGoggles
+  id: OperatorsNightVisionGoggles
+  name: Operators night vision goggles
+  description: Night vision goggles with a heads-up display that identifies fellow Operators.
+  components:
+  - type: ShowOperatorIcons
