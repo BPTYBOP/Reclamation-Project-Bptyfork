@@ -24,6 +24,12 @@ public sealed partial class InstituteUplinkSystem
     public static readonly ResPath LocksPath = new("/institute_store_locks.json");
     private const int MaxLog = 300;
 
+    /// <summary>Items that start out locked (user, 2026-12-29). Once the Director frees one, it stays free.</summary>
+    private static readonly string[] LockedByDefault = { "InstituteUplinkCloakChip" };
+
+    // How the saved list remembers that the Director freed one of those.
+    private const string FreedMark = "freed:";
+
     private HashSet<string>? _locks;
     private readonly List<PurchaseRequest> _purchaseRequests = new();
     private readonly HashSet<(EntityUid Mind, string Listing)> _purchaseApprovals = new();
@@ -79,6 +85,12 @@ public sealed partial class InstituteUplinkSystem
         {
             Log.Error($"Couldn't read the Institute's locked items from {LocksPath}: {e}");
         }
+
+        foreach (var listing in LockedByDefault)
+        {
+            if (!_locks.Remove(FreedMark + listing))
+                _locks.Add(listing);
+        }
         return _locks;
     }
 
@@ -96,7 +108,7 @@ public sealed partial class InstituteUplinkSystem
         try
         {
             using var writer = _resources.UserData.OpenWriteText(LocksPath);
-            writer.Write(JsonSerializer.Serialize(Locks()));
+            writer.Write(JsonSerializer.Serialize(Locks().Concat(LockedByDefault.Where(l => !IsLocked(l)).Select(l => FreedMark + l))));
         }
         catch (Exception e)
         {

@@ -1,0 +1,268 @@
+using Content.Server.Emp;
+using Content.Server.Power.EntitySystems;
+using Content.Server.PowerCell;
+using Content.Server.Weapons.Ranged.Systems;
+using Content.Shared._Misfits.StealthBoy;
+using Content.Shared._ReclamationProject.Institute.Cloak;
+using Content.Shared._ReclamationProject.Institute.Tech;
+using Content.Shared.Actions;
+using Content.Shared.Administration.Logs;
+using Content.Shared.Containers.ItemSlots;
+using Content.Shared.Database;
+using Content.Shared.Examine;
+using Content.Shared.Mobs.Components;
+using Content.Shared.Mobs.Systems;
+using Content.Shared.Popups;
+using Content.Shared.PowerCell.Components;
+using Content.Shared.Stealth;
+using Content.Shared.Stealth.Components;
+using Content.Shared.Weapons.Melee.Events;
+using Content.Shared.Weapons.Ranged.Events;
+using Robust.Server.Audio;
+using Robust.Shared.Containers;
+using Robust.Shared.Timing;
+
+namespace Content.Server._ReclamationProject.Institute.Cloak;
+
+/// <summary>
+/// #Reclamation Project - the invisibility chip in Institute tablets (user, 2026-12-29). Fully invisible, standing still or
+/// moving, for 15 minutes on a medium power cell. Shooting or hitting somebody makes you flicker for a moment. It stops when
+/// it is switched off, when the tablet leaves you, when the chip or the cell comes out, when the cell is empty, on an EMP
+/// and on death. It is not a Stealth Boy, so it has none of the bad effects of one.
+/// </summary>
+public sealed class InstituteCloakSystem : EntitySystem
+{
+    [Dependency] private readonly ActionContainerSystem _actionContainer = default!;
+    [Dependency] private readonly AudioSystem _audio = default!;
+    [Dependency] private readonly BatterySystem _battery = default!;
+    [Dependency] private readonly IGameTiming _timing = default!;
+    [Dependency] private readonly InstituteTechSystem _tech = default!;
+    [Dependency] private readonly ISharedAdminLogManager _adminLog = default!;
+    [Dependency] private readonly ItemSlotsSystem _slots = default!;
+    [Dependency] private readonly MobStateSystem _mobs = default!;
+    [Dependency] private readonly PowerCellSystem _cells = default!;
+    [Dependency] private readonly SharedActionsSystem _actions = default!;
+    [Dependency] private readonly SharedPopupSystem _popup = default!;
+    [Dependency] private readonly SharedStealthSystem _stealth = default!;
+
+    private static readonly TimeSpan FlickerStep = TimeSpan.FromSeconds(0.15);
+    private const float FlickerVisibility = 0.7f;
+    private const int WarnSeconds = 60;
+
+    public override void Initialize()
+    {
+        base.Initialize();
+        SubscribeLocalEvent<InstituteCloakComponent, GetItemActionsEvent>(OnGetActions);
+        SubscribeLocalEvent<InstituteCloakComponent, InstituteCloakActionEvent>(OnAction);
+        SubscribeLocalEvent<InstituteCloakComponent, EntInsertedIntoContainerMessage>(OnInserted);
+        SubscribeLocalEvent<InstituteCloakComponent, EntRemovedFromContainerMessage>(OnRemoved);
+        SubscribeLocalEvent<InstituteCloakComponent, PowerCellChangedEvent>(OnCellChanged);
+        SubscribeLocalEvent<InstituteCloakComponent, EmpPulseEvent>(OnEmp);
+        SubscribeLocalEvent<InstituteCloakComponent, ExaminedEvent>(OnExamined);
+        SubscribeLocalEvent<InstituteCloakedComponent, SelfBeforeGunShotEvent>(OnShoot);
+        SubscribeLocalEvent<InstituteCloakedComponent, MeleeAttackEvent>(OnMelee);
+    }
+
+    #region The button
+
+    public bool HasChip(Entity<InstituteCloakComponent> ent)
+        => _slots.TryGetSlot(ent, ent.Comp.Slot, out var slot) && slot.HasItem;
+
+    private void OnGetActions(Entity<InstituteCloakComponent> ent, ref GetItemActionsEvent args)
+    {
+        // Outsiders get no button: the tablet may be made to look like a dog tag.
+        if (HasChip(ent) && _tech.KnowsTech(args.User))
+            args.AddAction(ref ent.Comp.ActionEntity, ent.Comp.Action);
+    }
+
+    private void OnInserted(Entity<InstituteCloakComponent> ent, ref EntInsertedIntoContainerMessage args)
+    {
+        // Already in somebody's hands or on them: they get the button right away.
+        if (args.Container.ID != ent.Comp.Slot || Transform(ent).ParentUid is var user && (!HasComp<ActionsComponent>(user) || !_tech.KnowsTech(user)))
+            return;
+        if (_actionContainer.EnsureAction(ent, ref ent.Comp.ActionEntity, ent.Comp.Action))
+            _actions.GrantActions(Transform(ent).ParentUid, new[] { ent.Comp.ActionEntity!.Value }, ent);
+    }
+
+    private void OnRemoved(Entity<InstituteCloakComponent> ent, ref EntRemovedFromContainerMessage args)
+    {
+        if (args.Container.ID != ent.Comp.Slot)
+            return;
+        Stop(ent, "institute-cloak-no-chip");
+        if (ent.Comp.ActionEntity is { } action && !TerminatingOrDeleted(ent))
+            _actions.RemoveProvidedAction(Transform(ent).ParentUid, ent, action);
+    }
+
+    private void OnAction(Entity<InstituteCloakComponent> ent, ref InstituteCloakActionEvent args)
+    {
+        if (args.Handled)
+            return;
+        args.Handled = true;
+        SetOn(ent, args.Performer, !HasComp<InstituteCloakedComponent>(args.Performer));
+    }
+
+    #endregion
+
+    /// <summary>Hides somebody, or shows them again. False if it can't: no chip, no power, or they are hidden some other way.</summary>
+    public bool SetOn(Entity<InstituteCloakComponent> ent, EntityUid user, bool on)
+    {
+        if (TryComp<InstituteCloakedComponent>(user, out var cloaked) == on)
+            return true;
+
+        if (!on)
+        {
+            End((user, cloaked!), "institute-cloak-off");
+            return true;
+        }
+
+        if (!HasChip(ent) || !_tech.KnowsTech(user) || Holder(ent) != user || _mobs.IsDead(user))
+            return false;
+
+        if (HasComp<StealthComponent>(user))
+        {
+            _popup.PopupEntity(Loc.GetString("institute-cloak-already"), user, user);
+            return false;
+        }
+
+        if (!_cells.HasCharge(ent, ent.Comp.Watts, user: user))
+            return false;
+
+        cloaked = AddComp<InstituteCloakedComponent>(user);
+        cloaked.Tablet = ent;
+        cloaked.NextDrain = _timing.CurTime + TimeSpan.FromSeconds(1);
+        var stealth = EnsureComp<StealthComponent>(user);
+        _stealth.SetEnabled(user, true, stealth);
+        _stealth.SetVisibility(user, -1f, stealth);
+        _actions.SetToggled(ent.Comp.ActionEntity, true);
+        // Only they hear it.
+        _audio.PlayEntity(ent.Comp.Sound, user, user);
+        _popup.PopupEntity(Loc.GetString("institute-cloak-on"), user, user);
+        _adminLog.Add(LogType.Action, LogImpact.Medium, $"{ToPrettyString(user):player} went invisible with the chip in {ToPrettyString(ent)}");
+        return true;
+    }
+
+    /// <summary>Whoever this tablet hides is seen again.</summary>
+    private void Stop(EntityUid tablet, string why)
+    {
+        var query = EntityQueryEnumerator<InstituteCloakedComponent>();
+        while (query.MoveNext(out var user, out var comp))
+        {
+            if (comp.Tablet != tablet)
+                continue;
+            End((user, comp), why);
+            return;
+        }
+    }
+
+    private void End(Entity<InstituteCloakedComponent> user, string why)
+    {
+        var tablet = user.Comp.Tablet;
+        RemComp<InstituteCloakedComponent>(user);
+        // A Stealth Boy they used on top of it keeps going.
+        if (!HasComp<StealthBoyActiveComponent>(user))
+            RemComp<StealthComponent>(user);
+
+        if (TryComp<InstituteCloakComponent>(tablet, out var comp))
+        {
+            _actions.SetToggled(comp.ActionEntity, false);
+            _audio.PlayEntity(comp.Sound, user, user);
+        }
+        _popup.PopupEntity(Loc.GetString(why), user, user, why == "institute-cloak-off" ? PopupType.Small : PopupType.MediumCaution);
+        _adminLog.Add(LogType.Action, LogImpact.Low, $"{ToPrettyString(user):player} is no longer invisible from an Institute tablet");
+    }
+
+    /// <summary>Whoever carries this, however deep in their bags.</summary>
+    private EntityUid Holder(EntityUid uid)
+    {
+        for (var at = Transform(uid).ParentUid; at.IsValid(); at = Transform(at).ParentUid)
+        {
+            if (HasComp<MobStateComponent>(at))
+                return at;
+        }
+        return EntityUid.Invalid;
+    }
+
+    public override void Update(float frameTime)
+    {
+        base.Update(frameTime);
+        var now = _timing.CurTime;
+        var query = EntityQueryEnumerator<InstituteCloakedComponent>();
+        while (query.MoveNext(out var uid, out var comp))
+        {
+            if (TerminatingOrDeleted(comp.Tablet) || !TryComp<InstituteCloakComponent>(comp.Tablet, out var cloak) || Holder(comp.Tablet) != uid)
+            {
+                End((uid, comp), "institute-cloak-no-tablet");
+                continue;
+            }
+
+            if (!TryComp<StealthComponent>(uid, out var stealth) || _mobs.IsDead(uid))
+            {
+                End((uid, comp), "institute-cloak-off");
+                continue;
+            }
+
+            Flicker((uid, comp), stealth, now);
+
+            if (now < comp.NextDrain)
+                continue;
+            comp.NextDrain += TimeSpan.FromSeconds(1);
+            if (!_cells.TryGetBatteryFromSlot(comp.Tablet, out var cell, out var battery) || !_battery.TryUseCharge(cell.Value, cloak.Watts, battery))
+            {
+                End((uid, comp), "institute-cloak-dead");
+                continue;
+            }
+
+            if (comp.Warned || battery.CurrentCharge / cloak.Watts > WarnSeconds)
+                continue;
+            comp.Warned = true;
+            _popup.PopupEntity(Loc.GetString("institute-cloak-low"), uid, uid, PopupType.MediumCaution);
+        }
+    }
+
+    #region Flickering
+
+    private void OnShoot(Entity<InstituteCloakedComponent> ent, ref SelfBeforeGunShotEvent args) => StartFlicker(ent);
+
+    private void OnMelee(Entity<InstituteCloakedComponent> ent, ref MeleeAttackEvent args) => StartFlicker(ent);
+
+    private void StartFlicker(Entity<InstituteCloakedComponent> ent)
+    {
+        if (TryComp<InstituteCloakComponent>(ent.Comp.Tablet, out var cloak))
+            ent.Comp.FlickerUntil = _timing.CurTime + cloak.FlickerTime;
+    }
+
+    private void Flicker(Entity<InstituteCloakedComponent> ent, StealthComponent stealth, TimeSpan now)
+    {
+        var flickering = now < ent.Comp.FlickerUntil;
+        if (!flickering && !ent.Comp.Showing || flickering && now < ent.Comp.NextFlicker)
+            return;
+
+        ent.Comp.NextFlicker = now + FlickerStep;
+        ent.Comp.Showing = flickering && !ent.Comp.Showing;
+        _stealth.SetVisibility(ent, ent.Comp.Showing ? FlickerVisibility : -1f, stealth);
+    }
+
+    #endregion
+
+    private void OnCellChanged(Entity<InstituteCloakComponent> ent, ref PowerCellChangedEvent args)
+    {
+        if (args.Ejected)
+            Stop(ent, "institute-cloak-dead");
+    }
+
+    private void OnEmp(Entity<InstituteCloakComponent> ent, ref EmpPulseEvent args)
+    {
+        if (!HasChip(ent))
+            return;
+        args.Affected = true;
+        Stop(ent, "institute-cloak-emp");
+    }
+
+    private void OnExamined(Entity<InstituteCloakComponent> ent, ref ExaminedEvent args)
+    {
+        if (!args.IsInDetailsRange || !HasChip(ent) || !_tech.KnowsTech(args.Examiner))
+            return;
+        var seconds = _cells.TryGetBatteryFromSlot(ent, out var battery) ? (int) (battery.CurrentCharge / ent.Comp.Watts) : 0;
+        args.PushMarkup(Loc.GetString("institute-cloak-examine", ("minutes", seconds / 60), ("seconds", seconds % 60)));
+    }
+}

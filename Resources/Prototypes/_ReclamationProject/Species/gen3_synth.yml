@@ -28,6 +28,8 @@
   id: MobGen3Synth
   name: Urist McHands
   components:
+  # #Reclamation Project - everyone understands them, and they understand everyone (user, 2026-12-29)
+  - type: UniversalLanguageSpeaker
   # #Reclamation Project - Institute bodies know every wasteland language (user, 2026-12-13)
   - type: LanguageKnowledge
     speaks:

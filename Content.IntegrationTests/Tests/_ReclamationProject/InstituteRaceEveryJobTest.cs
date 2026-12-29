@@ -69,7 +69,7 @@ public sealed class InstituteRaceEveryJobTest
                     special.AfterEquip(body);
                 races.KeepRace(body);
 
-                var wanted = technospeak ? Languages.Append("InstituteTechnospeak") : Languages;
+                var wanted = technospeak ? Languages.Append("InstituteTechnospeak").Append("OperatorMorse").Append("Universal") : Languages;
                 problems.AddRange(wanted.Where(l => !languages.CanSpeak(body, l) || !languages.CanUnderstand(body, l)).Select(l => $"{job.ID}: {l}"));
                 if (cut < 1f && (!em.TryGetComponent<InstituteAugmentComponent>(body, out var aug) || aug.DamageMultiplier > cut))
                     problems.Add($"{job.ID}: damage cut");
@@ -137,7 +137,7 @@ public sealed class InstituteRaceEveryJobTest
         {
             foreach (var part in InstituteRaceSystem.DirectorParts)
                 Assert.That(em.HasComponent(director, em.ComponentFactory.GetRegistration(part).Type), $"{part} didn't come back");
-            foreach (var language in Languages.Append("InstituteTechnospeak"))
+            foreach (var language in Languages.Append("InstituteTechnospeak").Append("OperatorMorse").Append("Universal"))
                 Assert.That(languages.CanSpeak(director, language) && languages.CanUnderstand(director, language), language);
             Assert.That(em.GetComponent<InstituteAugmentComponent>(director).DamageMultiplier, Is.EqualTo(0.85f).Within(0.001f));
             var actions = em.System<Content.Shared.Actions.SharedActionsSystem>().GetActions(director)

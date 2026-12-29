@@ -1,4 +1,6 @@
 using Content.Shared.Humanoid;
+using Content.Shared.Inventory;
+using Content.Shared.Overlays.Switchable;
 
 namespace Content.Shared._ReclamationProject.Institute.Director;
 
@@ -14,4 +16,30 @@ public static class DirectorRace
         => entMan.HasComponent<SeeStealthComponent>(uid) &&
            entMan.TryGetComponent<HumanoidAppearanceComponent>(uid, out var humanoid) &&
            humanoid.Species.Id == Species;
+
+    /// <summary>
+    /// A Director sees invisible people only while thermal is on (user, 2026-12-28): their own eyes, or thermal gear
+    /// they are wearing. With thermal off they see what everyone else sees.
+    /// </summary>
+    public static bool SeesInvisible(EntityUid uid, IEntityManager entMan)
+    {
+        if (!Is(uid, entMan))
+            return false;
+
+        if (entMan.TryGetComponent<ThermalVisionComponent>(uid, out var own) && !own.IsEquipment && ThermalOn(own))
+            return true;
+
+        var worn = entMan.System<InventorySystem>().GetSlotEnumerator(uid, SlotFlags.WITHOUT_POCKET);
+        while (worn.NextItem(out var item))
+        {
+            if (entMan.TryGetComponent<ThermalVisionComponent>(item, out var thermal) && thermal.IsEquipment && ThermalOn(thermal))
+                return true;
+        }
+
+        return false;
+    }
+
+    // Pulsed thermal is never "active", it runs until its time is up.
+    private static bool ThermalOn(ThermalVisionComponent thermal)
+        => thermal.IsActive || thermal.PulseTime > 0f && thermal.PulseAccumulator < thermal.PulseTime;
 }

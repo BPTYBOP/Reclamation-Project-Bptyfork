@@ -5,6 +5,7 @@ using Content.Shared._ReclamationProject.Institute.Augment;
 using Content.Shared._ReclamationProject.Institute.Courser;
 using Content.Shared._ReclamationProject.Institute.Human;
 using Content.Shared.Language;
+using Content.Shared.Language.Components;
 using Content.Shared.Language.Events;
 using Content.Shared.Roles;
 using Robust.Shared.Prototypes;
@@ -31,19 +32,27 @@ public sealed class InstituteLanguageSystem : EntitySystem
     private void OnCourserLanguages(Entity<CourserSynthComponent> courser, ref DetermineEntityLanguagesEvent args)
     {
         AddRaceLanguages(courser, ref args);
-        args.SpokenLanguages.Add(Technospeak);
-        args.UnderstoodLanguages.Add(Technospeak);
+        AddInstituteLanguages(ref args);
     }
 
     // Augmented Humans and the Director race too, in any job (user, 2026-12-23).
     private void OnAugmentedLanguages(Entity<AugmentedHumanComponent> augmented, ref DetermineEntityLanguagesEvent args)
     {
         AddRaceLanguages(augmented, ref args);
-        args.SpokenLanguages.Add(Technospeak);
-        args.UnderstoodLanguages.Add(Technospeak);
+        AddInstituteLanguages(ref args);
     }
 
-    // Institute Humans only learn Technospeak from an Institute job.
+    // Morse code as well since 2026-12-29 (user). Universal is a component on their bodies.
+    private static void AddInstituteLanguages(ref DetermineEntityLanguagesEvent args)
+    {
+        foreach (var language in new[] { Technospeak, LanguageSystem.OperatorMorse })
+        {
+            args.SpokenLanguages.Add(language);
+            args.UnderstoodLanguages.Add(language);
+        }
+    }
+
+    // Institute Humans only learn Technospeak, Morse code and Universal from an Institute job.
     private void OnInstituteHumanLanguages(Entity<InstituteHumanComponent> human, ref DetermineEntityLanguagesEvent args)
         => AddRaceLanguages(human, ref args);
 
@@ -66,7 +75,13 @@ public sealed class InstituteLanguageSystem : EntitySystem
 
     public void GrantJobLanguage(EntityUid mob, string? job)
     {
-        if (job != null && _prototypes.Index<DepartmentPrototype>("Institute").Roles.Contains(job))
-            _languages.AddLanguage(mob, Technospeak);
+        if (job == null || !_prototypes.Index<DepartmentPrototype>("Institute").Roles.Contains(job))
+            return;
+
+        _languages.AddLanguage(mob, Technospeak);
+        // Morse code and Universal too (user, 2026-12-29). Universal: everyone understands them, and they understand everyone.
+        _languages.AddLanguage(mob, LanguageSystem.OperatorMorse);
+        EnsureComp<UniversalLanguageSpeakerComponent>(mob);
+        _languages.UpdateEntityLanguages(mob);
     }
 }

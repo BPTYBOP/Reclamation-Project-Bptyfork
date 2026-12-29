@@ -108,17 +108,16 @@ public sealed class StealthSystem : SharedStealthSystem
     }
 
     /// <summary>
-    /// #Reclamation Project - the Director's eyes: invisible people show at 85%, or fully with thermal on
-    /// (user, 2026-12-21). Everyone else, augmented eyes and thermal included, sees the normal visibility.
+    /// #Reclamation Project - the Director's eyes: invisible people show fully while thermal is on, and not at all
+    /// while it is off (user, 2026-12-28). Everyone else, augmented eyes and thermal included, sees the normal visibility.
     /// </summary>
     public float VisibilityToPlayer(float visibility)
     {
         if (_player.LocalEntity is not { } local ||
-            !Content.Shared._ReclamationProject.Institute.Director.DirectorRace.Is(local, EntityManager) ||
+            !Content.Shared._ReclamationProject.Institute.Director.DirectorRace.SeesInvisible(local, EntityManager) ||
             !TryComp<Content.Shared._ReclamationProject.Institute.Director.SeeStealthComponent>(local, out var see))
             return visibility;
 
-        var thermalOn = TryComp<Content.Shared.Overlays.Switchable.ThermalVisionComponent>(local, out var thermal) && thermal.IsActive;
-        return MathF.Max(visibility, thermalOn ? see.ThermalVisibility : see.MinVisibility);
+        return MathF.Max(visibility, see.ThermalVisibility);
     }
 }

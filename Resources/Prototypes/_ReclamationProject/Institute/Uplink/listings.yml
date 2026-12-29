@@ -155,11 +155,20 @@
   categories:
   - InstituteNetwork
 
+# Locked until the Director frees it: see LockedByDefault in InstituteUplinkSystem.StoreControl (user, 2026-12-29).
+- type: listing
+  id: InstituteUplinkCloakChip
+  productEntity: InstituteCloakChip
+  cost:
+    ResearchPoint: 200
+  categories:
+  - InstituteInfiltration
+
 - type: listing
   id: InstituteUplinkFissionCharge
   productEntity: ReclamationFissionCharge
   cost:
-    ResearchPoint: 200
+    ResearchPoint: 1000
   categories:
   - InstituteWeapons
 
