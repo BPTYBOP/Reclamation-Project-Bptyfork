@@ -17331,3 +17331,10 @@ Entries:
   time: '2026-12-29T00:04:41.0000000+00:00'
   url: https://github.com/BluCottonCandy/Reclamation-Project/pull/418
   id: 6844
+- author: BluCottonCandy
+  changes:
+    - type: Add
+      message: Added the Harlowe Plushie to plushie loadouts with artwork by Screechlord. Use it in hand to switch poses.
+  time: '2026-12-29T00:47:10.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/417
+  id: 6845
