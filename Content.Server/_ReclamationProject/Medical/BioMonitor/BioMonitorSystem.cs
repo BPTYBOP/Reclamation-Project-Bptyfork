@@ -425,7 +425,8 @@ public sealed partial class BioMonitorSystem : EntitySystem
 
     public BioMonitorStateMessage BuildState(EntityUid viewer, EntityUid target, BioMonitorSource source)
     {
-        var hasTool = HoldsHemostat(viewer);
+        // On yourself a hemostat in a bag counts: the button takes it out for you.
+        var hasTool = HoldsHemostat(viewer) || viewer == target && CanGrabHemostat(viewer);
         var skilled = IsSkilled(viewer);
         var (bleedChance, bleedAmount) = BleedRisk(viewer, target);
 
@@ -594,6 +595,10 @@ public sealed partial class BioMonitorSystem : EntitySystem
         // #Reclamation Project - the hands/belt bar: medical items the viewer can drag onto their own body.
         if (viewer == target)
             msg.Carried = CarriedMedical(viewer);
+        AddMinigameStats(target, msg);
+        AddOperations(viewer, target, msg);
+        if (viewer == target)
+            AddFixes(viewer, msg);
         return msg;
     }
 
@@ -606,6 +611,7 @@ public sealed partial class BioMonitorSystem : EntitySystem
         ("liver", Content.Shared._ReclamationProject.Medical.TraumaKind.Liver, Content.Shared._ReclamationProject.Cyberware.CyberSlot.Liver),
         ("kidneys", Content.Shared._ReclamationProject.Medical.TraumaKind.Kidneys, Content.Shared._ReclamationProject.Cyberware.CyberSlot.Kidneys),
         ("stomach", Content.Shared._ReclamationProject.Medical.TraumaKind.Stomach, Content.Shared._ReclamationProject.Cyberware.CyberSlot.Stomach),
+        ("appendix", null, null),
     };
 
     /// <summary>#Reclamation Project - health of each organ (lowest of a pair), missing ones, and cyber replacements.</summary>
@@ -643,6 +649,11 @@ public sealed partial class BioMonitorSystem : EntitySystem
                 else if (trauma != null && trauma.OriginalOrgans.ContainsKey(k))
                     state.Missing = true;
             }
+            // These two have no health of their own: they are there or not.
+            else if (OrganPlace(target, key) is { } place)
+                state.Missing = place.Organ == null;
+            else if (key == "appendix")
+                continue;
             state.Cyber = slot is { } sl && cyber.Contains(sl);
             list.Add(state);
         }
@@ -720,6 +731,9 @@ public sealed partial class BioMonitorSystem : EntitySystem
             return;
         }
 
+        if (user == target)
+            GrabHemostat(user); // #Reclamation Project - from a bag or pocket
+
         if (!_hands.TryGetEmptyHand(user, out _) && !HoldsHemostat(user))
         {
             _popup.PopupEntity(Loc.GetString("bio-monitor-need-hand"), user, user);
@@ -742,13 +756,21 @@ public sealed partial class BioMonitorSystem : EntitySystem
             return;
         }
 
-        var (bleedChance, bleedAmount) = BleedRisk(user, target.Value);
+        StartRemoval(user, target.Value, item.Value, deep, baseTime);
+    }
+
+    /// <summary>Pull it out the ordinary way: a timer and a chance of bleeding.</summary>
+    private bool StartRemoval(EntityUid user, EntityUid target, EntityUid item, bool deep, float baseTime)
+    {
+        var hasTool = HoldsHemostat(user);
+        var skilled = IsSkilled(user);
+        var (bleedChance, bleedAmount) = BleedRisk(user, target);
         var time = RemovalSeconds(baseTime, deep, hasTool, skilled);
 
         if (user != target)
-            _popup.PopupEntity(Loc.GetString("bio-monitor-removing-other", ("user", user), ("item", item.Value)), target.Value, target.Value, PopupType.MediumCaution);
+            _popup.PopupEntity(Loc.GetString("bio-monitor-removing-other", ("user", user), ("item", item)), target, target, PopupType.MediumCaution);
 
-        _doAfter.TryStartDoAfter(new DoAfterArgs(EntityManager, user, time,
+        return _doAfter.TryStartDoAfter(new DoAfterArgs(EntityManager, user, time,
             new BioMonitorRemoveDoAfterEvent { BleedChance = bleedChance, BleedAmount = bleedAmount }, eventTarget: item, target: target)
         {
             DistanceThreshold = SharedInteractionSystem.InteractionRange,
@@ -764,8 +786,9 @@ public sealed partial class BioMonitorSystem : EntitySystem
             return;
 
         args.Handled = true;
+        var part = ent.Comp.TargetBodyPart;
         _projectile.RemoveEmbed(ent, ent.Comp, args.User);
-        AfterRemoved(ent, target, args.User, args.BleedChance, args.BleedAmount);
+        AfterRemoved(ent, target, args.User, args.BleedChance, args.BleedAmount, part);
     }
 
     private void OnRemoveFragmentDoAfter(Entity<BulletFragmentComponent> ent, ref BioMonitorRemoveDoAfterEvent args)
@@ -774,12 +797,17 @@ public sealed partial class BioMonitorSystem : EntitySystem
             return;
 
         args.Handled = true;
+        var part = ent.Comp.Part;
         RemoveFragment(ent, args.User);
-        AfterRemoved(ent, target, args.User, args.BleedChance, args.BleedAmount);
+        AfterRemoved(ent, target, args.User, args.BleedChance, args.BleedAmount, part);
     }
 
-    private void AfterRemoved(EntityUid item, EntityUid target, EntityUid user, float bleedChance, float bleedAmount)
+    private void AfterRemoved(EntityUid item, EntityUid target, EntityUid user, float bleedChance, float bleedAmount, TargetBodyPart? part)
     {
+        // Bare hands in a wound: dirt gets in. Field Medics and the like know to keep it clean.
+        if (!HoldsHemostat(user) && !IsSkilled(user))
+            _infection.TryInfect(target, part is { } p && AllParts.Contains(p) ? p : TargetBodyPart.Torso, WoundInfectionSystem.BareHandsChance);
+
         if (bleedChance > 0f && _random.Prob(Math.Clamp(bleedChance, 0f, 1f)))
         {
             _bloodstream.TryModifyBleedAmount(target, bleedAmount);
