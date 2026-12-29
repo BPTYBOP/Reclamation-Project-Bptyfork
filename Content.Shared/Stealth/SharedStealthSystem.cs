@@ -32,8 +32,8 @@ public abstract class SharedStealthSystem : EntitySystem
         if (!component.Enabled || GetVisibility(uid, component) > component.ExamineThreshold)
             return;
 
-        // #Reclamation Project - the Director's eyes see invisible people (user, 2026-12-21).
-        if (Content.Shared._ReclamationProject.Institute.Director.DirectorRace.Is(args.Examiner, EntityManager))
+        // #Reclamation Project - the Director's eyes see invisible people while thermal is on (user, 2026-12-28).
+        if (Content.Shared._ReclamationProject.Institute.Director.DirectorRace.SeesInvisible(args.Examiner, EntityManager))
             return;
 
         // Don't block examine for owner or children of the cloaked entity.

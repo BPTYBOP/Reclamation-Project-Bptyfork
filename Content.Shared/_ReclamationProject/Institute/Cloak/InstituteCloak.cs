@@ -1,0 +1,60 @@
+// #Reclamation Project - the invisibility chip for Institute tablets (user, 2026-12-29). With the chip in, whoever carries the
+// tablet gets a button that makes them invisible. It runs on the tablet's power cell, the same one the signal jammer uses.
+using Content.Shared.Actions;
+using Robust.Shared.Audio;
+using Robust.Shared.Prototypes;
+
+namespace Content.Shared._ReclamationProject.Institute.Cloak;
+
+/// <summary>On the tablet.</summary>
+[RegisterComponent]
+public sealed partial class InstituteCloakComponent : Component
+{
+    /// <summary>The item slot the chip goes in.</summary>
+    [DataField]
+    public string Slot = "cloak_chip";
+
+    [DataField]
+    public EntProtoId Action = "ActionInstituteCloak";
+
+    [DataField]
+    public EntityUid? ActionEntity;
+
+    /// <summary>Charge used each second. A full medium power cell (720) lasts 15 minutes.</summary>
+    [DataField]
+    public float Watts = 0.8f;
+
+    /// <summary>How long somebody flickers in and out of sight after they shoot or hit somebody.</summary>
+    [DataField]
+    public TimeSpan FlickerTime = TimeSpan.FromSeconds(1.5);
+
+    [DataField]
+    public SoundSpecifier Sound = new SoundPathSpecifier("/Audio/Machines/button.ogg");
+}
+
+/// <summary>On whoever the tablet is hiding right now.</summary>
+[RegisterComponent]
+public sealed partial class InstituteCloakedComponent : Component
+{
+    [ViewVariables]
+    public EntityUid Tablet;
+
+    /// <summary>They flicker until then, and creatures can find them.</summary>
+    [ViewVariables]
+    public TimeSpan FlickerUntil;
+
+    [ViewVariables]
+    public TimeSpan NextFlicker;
+
+    /// <summary>Showing for a moment, in the middle of a flicker.</summary>
+    [ViewVariables]
+    public bool Showing;
+
+    [ViewVariables]
+    public TimeSpan NextDrain;
+
+    [ViewVariables]
+    public bool Warned;
+}
+
+public sealed partial class InstituteCloakActionEvent : InstantActionEvent;

@@ -58,6 +58,14 @@
       cell_slot:
         name: power-cell-slot-component-slot-name-default
         startingItem: PowerCellMedium
+      # #Reclamation Project - with an invisibility chip in it, the tablet can hide whoever carries it (user, 2026-12-29)
+      cloak_chip:
+        name: institute-cloak-slot
+        priority: 1
+        whitelist:
+          tags:
+          - InstituteCloakChip
+  - type: InstituteCloak
   # #Reclamation Project - chameleon: can be disguised as Commonwealth Pip-Boys, PDAs and IDs and still works as an Institute tablet.
   # Only the looks and name change, not access. The list is fixed (restrictTargets) so space-station IDs don't show up.
   - type: ChameleonClothing

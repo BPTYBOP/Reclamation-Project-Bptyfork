@@ -12,7 +12,7 @@ namespace Content.Server.Language;
 
 public sealed partial class LanguageSystem : SharedLanguageSystem
 {
-    private static readonly ProtoId<LanguagePrototype> OperatorMorse = "OperatorMorse";
+    public static readonly ProtoId<LanguagePrototype> OperatorMorse = "OperatorMorse";
 
     public override void Initialize()
     {
@@ -79,11 +79,9 @@ public sealed partial class LanguageSystem : SharedLanguageSystem
 
     public bool CanUnderstand(Entity<LanguageSpeakerComponent?> ent, ProtoId<LanguagePrototype> language)
     {
-        if (language == OperatorMorse)
-            return HasComp<OperatorTrackerComponent>(ent.Owner);
-
-        // Institute shorthand and Hunter speech require explicit comprehension, even for universal speakers.
+        // Institute shorthand, Hunter speech and Morse code require explicit comprehension, even for universal speakers.
         if (language != InstituteLanguageSystem.Technospeak &&
+            language != OperatorMorse &&
             language != Content.Server._ReclamationProject.Cryptids.HunterLanguageSystem.Veyrath &&
             (language == UniversalPrototype || TryComp<UniversalLanguageSpeakerComponent>(ent, out var uni) && uni.Enabled))
             return true;
@@ -94,9 +92,6 @@ public sealed partial class LanguageSystem : SharedLanguageSystem
     public bool CanSpeak(Entity<LanguageSpeakerComponent?> ent, ProtoId<LanguagePrototype> language)
     {
         if (!Resolve(ent, ref ent.Comp, logMissing: false))
-            return false;
-
-        if (language == OperatorMorse && !HasComp<OperatorTrackerComponent>(ent.Owner))
             return false;
 
         return ent.Comp.SpokenLanguages.Contains(language);

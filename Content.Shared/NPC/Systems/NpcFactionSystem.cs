@@ -243,6 +243,11 @@ public sealed partial class NpcFactionSystem : EntitySystem
             if (HasComp<Content.Shared._ReclamationProject.Magic.MagicPhantomComponent>(ent.Owner))
                 continue;
 
+            // #Reclamation Project - nor do people hidden by an invisibility chip, unless they just attacked (user, 2026-12-29).
+            if (TryComp<Content.Shared._ReclamationProject.Institute.Cloak.InstituteCloakedComponent>(ent.Owner, out var chip) &&
+                _timing.CurTime >= chip.FlickerUntil)
+                continue;
+
             // #Misfits Add - deeply cloaked stealth boy users don't show up on NPC
             // senses, unless a recent attack has given them away.
             if (TryComp<StealthBoyActiveComponent>(ent.Owner, out var active) &&

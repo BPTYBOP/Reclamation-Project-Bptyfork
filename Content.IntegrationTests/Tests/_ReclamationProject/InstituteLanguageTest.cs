@@ -39,6 +39,7 @@ public sealed class InstituteLanguageTest
                 Assert.That(languages.GetLanguage(member), Is.SameAs(original));
                 Assert.That(languages.GetSpokenLanguages(member).Count(x => x == id), Is.EqualTo(1));
                 Assert.That(languages.CanUnderstand(member, id), Is.True);
+                KnowsMorseAndUniversal(member);
                 languages.SetLanguage(member, id);
                 Assert.That(languages.GetLanguage(member), Is.SameAs(language));
                 em.DeleteEntity(member);
@@ -47,6 +48,10 @@ public sealed class InstituteLanguageTest
             var courser = em.SpawnEntity("MobCourser", map.GridCoords);
             Assert.That(languages.CanSpeak(courser, id), Is.True);
             Assert.That(languages.CanUnderstand(courser, id), Is.True);
+            KnowsMorseAndUniversal(courser);
+            KnowsMorseAndUniversal(em.SpawnEntity("MobGen3Synth", map.GridCoords));
+            KnowsMorseAndUniversal(em.SpawnEntity("MobAugmentedHuman", map.GridCoords));
+            KnowsMorseAndUniversal(em.SpawnEntity("MobInstituteDirector", map.GridCoords));
             var initial = languages.GetLanguage(courser);
             jobs.GrantJobLanguage(courser, "Triggerman");
             languages.UpdateEntityLanguages(courser);
@@ -66,6 +71,8 @@ public sealed class InstituteLanguageTest
             em.EnsureComponent<UniversalLanguageSpeakerComponent>(visitor);
             Assert.That(languages.CanUnderstand(visitor, id), Is.False);
             Assert.That(languages.CanUnderstand(visitor, "Latin"), Is.True);
+            Assert.That(languages.CanUnderstand(visitor, "OperatorMorse"), Is.False, "Morse code stays a secret");
+            Assert.That(languages.CanSpeak(visitor, "OperatorMorse"), Is.False);
             languages.AddLanguage(visitor, id, addSpoken: false);
             Assert.That(languages.CanUnderstand(visitor, id), Is.True);
             Assert.That(languages.CanSpeak(visitor, id), Is.False);
@@ -80,6 +87,19 @@ public sealed class InstituteLanguageTest
             Assert.That(terms.All(words.Contains), Is.True);
             TestContext.Out.WriteLine(jargon);
             em.DeleteEntity(visitor);
+
+            // Operators still have theirs.
+            var tracker = em.SpawnEntity("MobHuman", map.GridCoords);
+            em.EnsureComponent<Content.Shared._ReclamationProject.Operators.OperatorTrackerComponent>(tracker);
+            Assert.That(languages.CanSpeak(tracker, "OperatorMorse") && languages.CanUnderstand(tracker, "OperatorMorse"));
+
+            void KnowsMorseAndUniversal(EntityUid uid)
+            {
+                foreach (var known in new[] { "OperatorMorse", "Universal" })
+                    Assert.That(languages.CanSpeak(uid, known) && languages.CanUnderstand(uid, known), $"{em.ToPrettyString(uid)}: {known}");
+                foreach (var other in prototypes.EnumeratePrototypes<LanguagePrototype>().Where(l => l.ID != "Veyrath"))
+                    Assert.That(languages.CanUnderstand(uid, other.ID), $"{em.ToPrettyString(uid)} doesn't understand {other.ID}");
+            }
         });
         await pair.CleanReturnAsync();
     }
