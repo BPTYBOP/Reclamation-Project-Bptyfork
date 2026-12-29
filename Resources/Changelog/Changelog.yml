@@ -17352,3 +17352,21 @@ Entries:
   time: '2026-12-29T02:21:45.0000000+00:00'
   url: https://github.com/BluCottonCandy/Reclamation-Project/pull/421
   id: 6847
+- author: BluCottonCandy
+  changes:
+    - type: Tweak
+      message: Replaced the ten schoolgirl uniform variants with one navy uniform in loadouts, shops and spawners.
+  time: '2026-12-29T03:19:00.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/419
+  id: 6848
+- author: BluCottonCandy
+  changes:
+    - type: Add
+      message: All Operators start with a welding-safe Syndicate gas mask and a spare balaclava.
+    - type: Add
+      message: The Ghost tab now sells replacement gas masks for 40 caps and power drills and welders for 25 caps each.
+    - type: Tweak
+      message: Syndicate Jaws of Life now cost 25 caps in the Operator Exchange.
+  time: '2026-12-29T03:19:26.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/422
+  id: 6849
