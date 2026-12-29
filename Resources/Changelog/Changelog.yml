@@ -17338,3 +17338,17 @@ Entries:
   time: '2026-12-29T00:47:10.0000000+00:00'
   url: https://github.com/BluCottonCandy/Reclamation-Project/pull/417
   id: 6845
+- author: BluCottonCandy
+  changes:
+    - type: Add
+      message: Added the Autumn Coat by Plyush to outerwear loadouts and the wasteland wardrobe for 20 caps.
+  time: '2026-12-29T02:21:32.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/420
+  id: 6846
+- author: BluCottonCandy
+  changes:
+    - type: Fix
+      message: Plushies keep their functions when saved in personal bunkers. Previously decommissioned plushies regain their interactions when loaded.
+  time: '2026-12-29T02:21:45.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/421
+  id: 6847
