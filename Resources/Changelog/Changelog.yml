@@ -17299,3 +17299,35 @@ Entries:
   time: '2026-12-28T19:48:24.0000000+00:00'
   url: https://github.com/BluCottonCandy/Reclamation-Project/pull/410
   id: 6840
+- author: BluCottonCandy
+  changes:
+    - type: Tweak
+      message: Animal companions no longer need food or water, just like Pack animals.
+  time: '2026-12-28T19:55:32.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/414
+  id: 6841
+- author: BluCottonCandy
+  changes:
+    - type: Tweak
+      message: Wild wasteland animals, insects, raiders, ferals and super mutants now despawn five minutes after death. Companions keep their rescue window.
+    - type: Tweak
+      message: Overlapping blood tracks can share a footprint and repeated small blood splashes are less frequent.
+  time: '2026-12-28T20:12:28.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/415
+  id: 6842
+- author: BluCottonCandy
+  changes:
+    - type: Add
+      message: All Trieste Company jobs now start with CPR training and Field Medic for free.
+    - type: Add
+      message: All Trieste jobs receive a stocked medical thigh-bag, compact defibrillator, medical multitool, stun baton, handcuffs, trade catalog and empty doctor's syringe.
+  time: '2026-12-28T20:39:39.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/416
+  id: 6843
+- author: BluCottonCandy
+  changes:
+    - type: Fix
+      message: Fixed missing sprites on the Atom Cats Hot Rod T-60 power armor and its replacement plates.
+  time: '2026-12-29T00:04:41.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/418
+  id: 6844
