@@ -17481,3 +17481,12 @@ Entries:
   time: '2026-12-29T23:17:12.0000000+00:00'
   url: https://github.com/BluCottonCandy/Reclamation-Project/pull/429
   id: 6858
+- author: BluCottonCandy
+  changes:
+    - type: Tweak
+      message: Personal bunkers prepare saved room data in the background during entry.
+    - type: Fix
+      message: Empty rooms stay loaded after a failed save so a later save can try again during the same round.
+  time: '2026-12-29T23:27:24.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/433
+  id: 6859
