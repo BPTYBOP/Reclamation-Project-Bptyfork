@@ -17490,3 +17490,10 @@ Entries:
   time: '2026-12-29T23:27:24.0000000+00:00'
   url: https://github.com/BluCottonCandy/Reclamation-Project/pull/433
   id: 6859
+- author: BluCottonCandy
+  changes:
+    - type: Fix
+      message: The AntAgonizer’s summoned ants no longer carry flames and spread fire stacks by bumping into players or each other.
+  time: '2026-12-30T01:23:56.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/435
+  id: 6860
