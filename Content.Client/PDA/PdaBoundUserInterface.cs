@@ -113,6 +113,14 @@ namespace Content.Client.PDA
             _menu?.UpdateState(updateState);
         }
 
+        // #Reclamation Project - the "Stealth" tab on Institute tablets
+        protected override void ReceiveMessage(BoundUserInterfaceMessage message)
+        {
+            base.ReceiveMessage(message);
+            if (message is Content.Shared._ReclamationProject.Institute.Cloak.InstituteCloakStatusMessage stealth)
+                _menu?.UpdateStealth(stealth);
+        }
+
         protected override void AttachCartridgeUI(Control cartridgeUIFragment, string? title)
         {
             _menu?.ProgramView.AddChild(cartridgeUIFragment);

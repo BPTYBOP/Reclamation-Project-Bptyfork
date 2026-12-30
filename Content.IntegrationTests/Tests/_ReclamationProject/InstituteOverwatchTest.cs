@@ -464,10 +464,27 @@ public sealed class InstituteOverwatchTest
             var sys = em.System<Content.Server._ReclamationProject.Institute.InstituteCameraSystem>();
             var cam = em.SpawnEntity("InstituteCamera", map.GridCoords);
 
-            // It starts out plain to see, and hiding it really cloaks it.
+            // It is invisible from the start, and does not glow (user, 2026-12-29).
             Assert.That(em.HasComponent<Content.Shared.Stealth.Components.StealthComponent>(cam), "it can cloak at all");
-            Assert.That(sys.IsHidden(cam), Is.False, "it starts out visible");
-            sys.SetHidden(cam, true);
+            var lights = em.System<Robust.Shared.GameObjects.SharedPointLightSystem>();
+            bool Glows() => lights.TryGetLight(cam, out var light) && light.Enabled;
+            Assert.That(sys.IsHidden(cam), "it starts out invisible");
+            Assert.That(Glows(), Is.False, "its light gives it away");
+
+            // Overwatch turns that off and on again.
+            var member = em.SpawnEntity("MobHuman", map.GridCoords);
+            pair.Server.PlayerMan.SetAttachedEntity(pair.Player!, member);
+            var implant = em.System<InstituteUplinkSystem>().GiveUplink(member, 0)!.Value;
+            void Press(bool hidden) => em.EventBus.RaiseLocalEvent(implant,
+                new InstituteOverwatchHideCameraMessage(em.GetNetEntity(cam), hidden) { Actor = member, UiKey = InstituteOverwatchUiKey.Key });
+            bool? Shown() => em.System<InstituteOverwatchSystem>().BuildTargets(member).First(t => t.Entity == em.GetNetEntity(cam)).Hidden;
+            Assert.That(Shown(), Is.True, "Overwatch says it is invisible");
+            Press(false);
+            Assert.That(sys.IsHidden(cam), Is.False, "Overwatch did not show it");
+            Assert.That(Shown(), Is.False);
+            Assert.That(Glows(), "and its light is back on");
+            Press(true);
+            Assert.That(Glows(), Is.False);
             Assert.Multiple(() =>
             {
                 Assert.That(sys.IsHidden(cam), "hidden now");

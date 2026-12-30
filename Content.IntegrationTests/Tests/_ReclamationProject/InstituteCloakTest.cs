@@ -1,14 +1,18 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using System.Reflection;
+using Content.Client.PDA;
 using Content.Server._ReclamationProject.Institute.Cloak;
+using Content.Server._ReclamationProject.Institute.Jammer;
 using Content.Server._ReclamationProject.Institute.Uplink;
 using Content.Server.Emp;
 using Content.Server.Power.Components;
 using Content.Server.Power.EntitySystems;
 using Content.Server.PowerCell;
 using Content.Shared._ReclamationProject.Institute.Cloak;
+using Content.Shared._ReclamationProject.Institute.Jammer;
 using Content.Shared.Actions;
 using Content.Shared.Clothing.EntitySystems;
 using Content.Shared.Containers.ItemSlots;
@@ -16,11 +20,13 @@ using Content.Shared.Inventory;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Interaction;
 using Content.Shared.NPC.Systems;
+using Content.Shared.PDA;
 using Content.Shared.Stealth;
 using Content.Shared.Stealth.Components;
 using Content.Shared.Store;
 using Content.Shared.Weapons.Ranged.Components;
 using Content.Shared.Weapons.Ranged.Systems;
+using Robust.Client.UserInterface;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
@@ -202,6 +208,76 @@ public sealed class InstituteCloakTest
         });
         await pair.RunSeconds(4);
         await pair.Server.WaitAssertion(() => Assert.That(em.HasComponent<StealthComponent>(user), Is.False, "the cell ran dry"));
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task TheTabletTabShowsWhatIsLeft()
+    {
+        await using var pair = await PoolManager.GetServerClient(new PoolSettings { Connected = true, DummyTicker = false, Dirty = true });
+        var map = await pair.CreateTestMap();
+        var em = pair.Server.EntMan;
+        var cloaks = em.System<InstituteCloakSystem>();
+        var slots = em.System<ItemSlotsSystem>();
+        EntityUid user = default, tablet = default, chip = default;
+        ItemSlot slot = null;
+        InstituteCloakComponent comp = null;
+
+        await pair.Server.WaitAssertion(() =>
+        {
+            var session = pair.Server.PlayerMan.Sessions.Single();
+            user = em.SpawnEntity("MobHuman", map.GridCoords);
+            em.System<NpcFactionSystem>().AddFaction(user, "Institute");
+            pair.Server.PlayerMan.SetAttachedEntity(session, user, true);
+            tablet = em.SpawnEntity("InstituteScientistTablet", map.GridCoords);
+            chip = em.SpawnEntity(Chip, map.GridCoords);
+            comp = em.GetComponent<InstituteCloakComponent>(tablet);
+            slots.TryGetSlot(tablet, comp.Slot, out slot);
+            Assert.That(em.System<SharedHandsSystem>().TryPickupAnyHand(user, tablet));
+        });
+        await pair.RunSeconds(1);
+        await pair.Server.WaitAssertion(() => Assert.That(em.System<SharedUserInterfaceSystem>().TryOpenUi(tablet, PdaUiKey.Key, user)));
+
+        async Task Shown(Action<PdaMenu> check)
+        {
+            await pair.RunSeconds(1.5f);
+            await pair.Client.WaitAssertion(() =>
+                check(pair.Client.ResolveDependency<IUserInterfaceManager>().WindowRoot.Children.OfType<PdaMenu>().Single()));
+        }
+
+        await Shown(menu => Assert.That(menu.StealthButton.Visible, Is.False, "no tab without a chip"));
+
+        await pair.Server.WaitAssertion(() => Assert.That(slots.TryInsert(tablet, slot, chip, null)));
+        await Shown(menu =>
+        {
+            Assert.That(menu.StealthButton.Visible, "the chip brings the tab");
+            Assert.That(menu.StealthLeft.Text, Does.StartWith("15m 0s"));
+            Assert.That(menu.StealthBar.Value, Is.EqualTo(1f).Within(0.01f));
+            menu.ChangeView(PdaMenu.StealthView);
+        });
+
+        // It counts down while they are hidden, with the tab open.
+        await pair.Server.WaitAssertion(() => Assert.That(cloaks.SetOn((tablet, comp), user, true)));
+        await pair.RunSeconds(5);
+        await Shown(menu => Assert.That(menu.StealthLeft.Text, Does.StartWith("14m 5")));
+
+        // The signal jammer drinks from the same cell, and the time says so.
+        await pair.Server.WaitAssertion(() =>
+        {
+            var jammer = em.GetComponent<InstituteJammerComponent>(tablet);
+            Assert.That(em.System<InstituteJammerSystem>().SetOn((tablet, jammer), true));
+            var status = cloaks.Status((tablet, comp));
+            Assert.That(status.Jamming);
+            Assert.That(status.SecondsLeft, Is.LessThan(420), "0.8 a second alone, 1.8 with the small jammer");
+        });
+        await Shown(menu => Assert.That(menu.StealthJammer.Visible));
+
+        await pair.Server.WaitAssertion(() => Assert.That(slots.TryEject(tablet, slot, null, out _)));
+        await Shown(menu =>
+        {
+            Assert.That(menu.StealthButton.Visible, Is.False, "chip out, tab gone");
+            Assert.That(menu.StealthLeft.VisibleInTree, Is.False, "and back on the home screen");
+        });
         await pair.CleanReturnAsync();
     }
 

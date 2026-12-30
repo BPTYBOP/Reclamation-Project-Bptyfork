@@ -39,7 +39,7 @@ public sealed class InstituteLanguageTest
                 Assert.That(languages.GetLanguage(member), Is.SameAs(original));
                 Assert.That(languages.GetSpokenLanguages(member).Count(x => x == id), Is.EqualTo(1));
                 Assert.That(languages.CanUnderstand(member, id), Is.True);
-                KnowsMorseAndUniversal(member);
+                KnowsMorse(member, role.Id is "InstituteDirector" or "InstituteDivisionHead");
                 languages.SetLanguage(member, id);
                 Assert.That(languages.GetLanguage(member), Is.SameAs(language));
                 em.DeleteEntity(member);
@@ -48,10 +48,11 @@ public sealed class InstituteLanguageTest
             var courser = em.SpawnEntity("MobCourser", map.GridCoords);
             Assert.That(languages.CanSpeak(courser, id), Is.True);
             Assert.That(languages.CanUnderstand(courser, id), Is.True);
-            KnowsMorseAndUniversal(courser);
-            KnowsMorseAndUniversal(em.SpawnEntity("MobGen3Synth", map.GridCoords));
-            KnowsMorseAndUniversal(em.SpawnEntity("MobAugmentedHuman", map.GridCoords));
-            KnowsMorseAndUniversal(em.SpawnEntity("MobInstituteDirector", map.GridCoords));
+            // Only the Director and Division Heads speak Universal (user, 2026-12-29).
+            KnowsMorse(courser, false);
+            KnowsMorse(em.SpawnEntity("MobGen3Synth", map.GridCoords), false);
+            KnowsMorse(em.SpawnEntity("MobAugmentedHuman", map.GridCoords), false);
+            KnowsMorse(em.SpawnEntity("MobInstituteDirector", map.GridCoords), true);
             var initial = languages.GetLanguage(courser);
             jobs.GrantJobLanguage(courser, "Triggerman");
             languages.UpdateEntityLanguages(courser);
@@ -93,10 +94,13 @@ public sealed class InstituteLanguageTest
             em.EnsureComponent<Content.Shared._ReclamationProject.Operators.OperatorTrackerComponent>(tracker);
             Assert.That(languages.CanSpeak(tracker, "OperatorMorse") && languages.CanUnderstand(tracker, "OperatorMorse"));
 
-            void KnowsMorseAndUniversal(EntityUid uid)
+            void KnowsMorse(EntityUid uid, bool universal)
             {
-                foreach (var known in new[] { "OperatorMorse", "Universal" })
-                    Assert.That(languages.CanSpeak(uid, known) && languages.CanUnderstand(uid, known), $"{em.ToPrettyString(uid)}: {known}");
+                Assert.That(languages.CanSpeak(uid, "OperatorMorse") && languages.CanUnderstand(uid, "OperatorMorse"), $"{em.ToPrettyString(uid)}: Morse");
+                Assert.That(em.HasComponent<UniversalLanguageSpeakerComponent>(uid), Is.EqualTo(universal), $"{em.ToPrettyString(uid)}: Universal");
+                Assert.That(languages.CanSpeak(uid, "Universal"), Is.EqualTo(universal), $"{em.ToPrettyString(uid)}: speaks Universal");
+                if (!universal)
+                    return;
                 foreach (var other in prototypes.EnumeratePrototypes<LanguagePrototype>().Where(l => l.ID != "Veyrath"))
                     Assert.That(languages.CanUnderstand(uid, other.ID), $"{em.ToPrettyString(uid)} doesn't understand {other.ID}");
             }

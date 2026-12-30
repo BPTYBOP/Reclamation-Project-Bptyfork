@@ -29,7 +29,7 @@ public sealed class InstituteOverwatchLine(string text, NetEntity? speaker, stri
 /// KillSwitch = the viewer (the Director) can shut this person down and pull them to a pad.
 /// </summary>
 [Serializable, NetSerializable]
-public sealed class InstituteOverwatchTarget(NetEntity entity, string name, bool augment = false, bool pad = false, bool killSwitch = false, bool shutDown = false, bool camera = false, bool charge = false)
+public sealed class InstituteOverwatchTarget(NetEntity entity, string name, bool augment = false, bool pad = false, bool killSwitch = false, bool shutDown = false, bool camera = false, bool charge = false, bool? hidden = null)
 {
     public readonly NetEntity Entity = entity;
     public readonly string Name = name;
@@ -40,6 +40,9 @@ public sealed class InstituteOverwatchTarget(NetEntity entity, string name, bool
 
     /// <summary>An Institute camera: its own section, for spying on anything it is pointed at (user, 2026-12-27).</summary>
     public readonly bool Camera = camera;
+
+    /// <summary>Whether this camera is invisible right now. Null for anything that cannot turn invisible.</summary>
+    public readonly bool? Hidden = hidden;
 
     /// <summary>A fission charge that has been put down, so the Institute can watch what it is about to do.</summary>
     public readonly bool Charge = charge;
@@ -134,6 +137,14 @@ public sealed class InstituteOverwatchKillSwitchMessage(NetEntity target, NetEnt
 public sealed class InstituteOverwatchTurnOnMessage(NetEntity target) : BoundUserInterfaceMessage
 {
     public readonly NetEntity Target = target;
+}
+
+/// <summary>Turns one of the Institute's own cameras invisible, or visible again (user, 2026-12-29).</summary>
+[Serializable, NetSerializable]
+public sealed class InstituteOverwatchHideCameraMessage(NetEntity camera, bool hidden) : BoundUserInterfaceMessage
+{
+    public readonly NetEntity Camera = camera;
+    public readonly bool Hidden = hidden;
 }
 
 /// <summary>Watch one person (camera + only what they hear), or null for everyone.</summary>

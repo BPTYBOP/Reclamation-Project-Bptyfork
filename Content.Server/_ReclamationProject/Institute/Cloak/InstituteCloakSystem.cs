@@ -1,3 +1,4 @@
+using System.Linq;
 using Content.Server.Emp;
 using Content.Server.Power.Components;
 using Content.Server.Power.EntitySystems;
@@ -5,6 +6,7 @@ using Content.Server.PowerCell;
 using Content.Server.Weapons.Ranged.Systems;
 using Content.Shared._Misfits.StealthBoy;
 using Content.Shared._ReclamationProject.Institute.Cloak;
+using Content.Shared._ReclamationProject.Institute.Jammer;
 using Content.Shared._ReclamationProject.Institute.Tech;
 using Content.Shared.Actions;
 using Content.Shared.Administration.Logs;
@@ -15,6 +17,7 @@ using Content.Shared.Database;
 using Content.Shared.Examine;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Mobs.Systems;
+using Content.Shared.PDA;
 using Content.Shared.Popups;
 using Content.Shared.PowerCell.Components;
 using Content.Shared.Stealth;
@@ -22,6 +25,7 @@ using Content.Shared.Stealth.Components;
 using Content.Shared.Weapons.Melee.Events;
 using Content.Shared.Weapons.Ranged.Events;
 using Robust.Server.Audio;
+using Robust.Server.GameObjects;
 using Robust.Shared.Containers;
 using Robust.Shared.Timing;
 
@@ -47,6 +51,7 @@ public sealed class InstituteCloakSystem : EntitySystem
     [Dependency] private readonly SharedActionsSystem _actions = default!;
     [Dependency] private readonly SharedPopupSystem _popup = default!;
     [Dependency] private readonly SharedStealthSystem _stealth = default!;
+    [Dependency] private readonly UserInterfaceSystem _ui = default!;
 
     [Dependency] private readonly InventorySystem _inventory = default!;
     [Dependency] private readonly ToggleableClothingSystem _clothing = default!;
@@ -54,6 +59,7 @@ public sealed class InstituteCloakSystem : EntitySystem
     private static readonly TimeSpan FlickerStep = TimeSpan.FromSeconds(0.15);
     private const float FlickerVisibility = 0.7f;
     private const int WarnSeconds = 60;
+    private TimeSpan _nextStatus;
 
     public override void Initialize()
     {
@@ -65,6 +71,7 @@ public sealed class InstituteCloakSystem : EntitySystem
         SubscribeLocalEvent<InstituteCloakComponent, PowerCellChangedEvent>(OnCellChanged);
         SubscribeLocalEvent<InstituteCloakComponent, EmpPulseEvent>(OnEmp);
         SubscribeLocalEvent<InstituteCloakComponent, ExaminedEvent>(OnExamined);
+        SubscribeLocalEvent<InstituteCloakComponent, BoundUIOpenedEvent>(OnTabletOpened);
         SubscribeLocalEvent<InstituteCloakedComponent, SelfBeforeGunShotEvent>(OnShoot);
         SubscribeLocalEvent<InstituteCloakedComponent, MeleeAttackEvent>(OnMelee);
     }
@@ -213,6 +220,14 @@ public sealed class InstituteCloakSystem : EntitySystem
     {
         base.Update(frameTime);
         var now = _timing.CurTime;
+        if (now >= _nextStatus)
+        {
+            _nextStatus = now + TimeSpan.FromSeconds(1);
+            var tablets = EntityQueryEnumerator<InstituteCloakComponent>();
+            while (tablets.MoveNext(out var tablet, out var tabletCloak))
+                SendStatus((tablet, tabletCloak));
+        }
+
         var query = EntityQueryEnumerator<InstituteCloakedComponent>();
         while (query.MoveNext(out var uid, out var comp))
         {
@@ -245,12 +260,52 @@ public sealed class InstituteCloakSystem : EntitySystem
                 continue;
             }
 
-            if (comp.Warned || RemainingSeconds(cloak, cell.Value, battery.CurrentCharge) > WarnSeconds)
+            if (comp.Warned || RemainingSeconds((comp.Tablet, cloak), cell.Value, battery.CurrentCharge) > WarnSeconds)
                 continue;
             comp.Warned = true;
             _popup.PopupEntity(Loc.GetString("institute-cloak-low"), uid, uid, PopupType.MediumCaution);
         }
     }
+
+    #region The tablet's "Stealth" tab
+
+    private void OnTabletOpened(Entity<InstituteCloakComponent> ent, ref BoundUIOpenedEvent args)
+    {
+        if (PdaUiKey.Key.Equals(args.UiKey))
+            SendStatus(ent);
+    }
+
+    private float JammerWatts(EntityUid tablet)
+        => TryComp<InstituteJammerComponent>(tablet, out var jammer) && jammer.On ? jammer.Settings[jammer.Setting].Watts : 0f;
+
+    /// <summary>What the tab shows right now.</summary>
+    public InstituteCloakStatusMessage Status(Entity<InstituteCloakComponent> ent)
+    {
+        var on = TryComp<InstituteCloakedComponent>(Holder(ent), out var cloaked) && cloaked.Tablet == ent.Owner;
+        float? charge = null;
+        var left = 0;
+        if (_cells.TryGetBatteryFromSlot(ent, out var cell, out var battery))
+        {
+            charge = battery.MaxCharge > 0 ? battery.CurrentCharge / battery.MaxCharge : 0f;
+            left = (int) RemainingSeconds(ent, cell.Value, battery.CurrentCharge);
+        }
+        return new InstituteCloakStatusMessage(HasChip(ent), on, charge, left, JammerWatts(ent) > 0);
+    }
+
+    /// <summary>Nobody but an Institute member with the tablet open is told: it may be made to look like a dog tag.</summary>
+    private void SendStatus(Entity<InstituteCloakComponent> ent)
+    {
+        if (!_ui.IsUiOpen(ent.Owner, PdaUiKey.Key))
+            return;
+        var status = Status(ent);
+        foreach (var user in _ui.GetActors(ent.Owner, PdaUiKey.Key).ToArray())
+        {
+            if (_tech.KnowsTech(user))
+                _ui.ServerSendUiMessage(ent.Owner, PdaUiKey.Key, status, user);
+        }
+    }
+
+    #endregion
 
     #region Flickering
 
@@ -291,10 +346,11 @@ public sealed class InstituteCloakSystem : EntitySystem
         Stop(ent, "institute-cloak-emp");
     }
 
-    private float RemainingSeconds(InstituteCloakComponent cloak, EntityUid cell, float charge)
+    /// <summary>How long this much charge keeps somebody hidden. A signal jammer that is on drinks from the same cell.</summary>
+    private float RemainingSeconds(Entity<InstituteCloakComponent> ent, EntityUid cell, float charge)
     {
-        var drain = cloak.Watts;
-        if (cloak.IntegratedSuit && TryComp<BatterySelfRechargerComponent>(cell, out var reactor) &&
+        var drain = ent.Comp.Watts + JammerWatts(ent);
+        if (ent.Comp.IntegratedSuit && TryComp<BatterySelfRechargerComponent>(cell, out var reactor) &&
             reactor.AutoRecharge && !reactor.AutoRechargePause)
             drain -= reactor.AutoRechargeRate;
 
@@ -306,7 +362,7 @@ public sealed class InstituteCloakSystem : EntitySystem
         if (!args.IsInDetailsRange || !HasChip(ent) || (!ent.Comp.IntegratedSuit && !_tech.KnowsTech(args.Examiner)))
             return;
         var seconds = _cells.TryGetBatteryFromSlot(ent, out var cell, out var battery)
-            ? (int) RemainingSeconds(ent.Comp, cell.Value, battery.CurrentCharge)
+            ? (int) RemainingSeconds(ent, cell.Value, battery.CurrentCharge)
             : 0;
         args.PushMarkup(Loc.GetString("institute-cloak-examine", ("minutes", seconds / 60), ("seconds", seconds % 60)));
     }

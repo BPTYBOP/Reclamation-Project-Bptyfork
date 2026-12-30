@@ -69,7 +69,10 @@ public sealed class InstituteRaceEveryJobTest
                     special.AfterEquip(body);
                 races.KeepRace(body);
 
-                var wanted = technospeak ? Languages.Append("InstituteTechnospeak").Append("OperatorMorse").Append("Universal") : Languages;
+                var wanted = technospeak ? Languages.Append("InstituteTechnospeak").Append("OperatorMorse") : Languages;
+                // Only the Director race has Universal in every job (user, 2026-12-29).
+                if (mob == "MobInstituteDirector")
+                    wanted = wanted.Append("Universal");
                 problems.AddRange(wanted.Where(l => !languages.CanSpeak(body, l) || !languages.CanUnderstand(body, l)).Select(l => $"{job.ID}: {l}"));
                 if (cut < 1f && (!em.TryGetComponent<InstituteAugmentComponent>(body, out var aug) || aug.DamageMultiplier > cut))
                     problems.Add($"{job.ID}: damage cut");

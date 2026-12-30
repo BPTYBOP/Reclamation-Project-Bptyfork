@@ -22,10 +22,10 @@
         - state: camera
           shader: unshaded
     - type: WallMount
-    # It can hide itself: alt-click to tuck it away or bring it back (user, 2026-12-27). A Director's eyes still
-    # see it, like everything else that cloaks.
+    # Invisible as soon as it is up (user, 2026-12-29). Overwatch has a button to turn that off and on, and so does
+    # alt-clicking the camera. A Director's eyes still see it, like everything else that cloaks.
     - type: Stealth
-      enabled: false
+      lastVisibility: -0.85
     - type: Transform
       anchored: true
     - type: Physics
@@ -41,6 +41,7 @@
     - type: InteractionOutline
     - type: Clickable
     - type: PointLight
+      enabled: false # comes on when it is visible
       color: "#8FE6FF"
       radius: 1.2
       energy: 0.5

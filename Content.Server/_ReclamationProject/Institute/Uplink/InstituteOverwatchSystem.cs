@@ -98,6 +98,7 @@ public sealed class InstituteOverwatchSystem : EntitySystem
     [Dependency] private readonly ViewSubscriberSystem _viewSubscriber = default!;
     [Dependency] private readonly IGameTiming _timing = default!;
     [Dependency] private readonly SharedPopupSystem _popup = default!;
+    [Dependency] private readonly InstituteCameraSystem _cameras = default!;
     [Dependency] private readonly InstituteRelaySystem _relay = default!;
     [Dependency] private readonly InstituteHumanSystem _instituteHumans = default!;
     [Dependency] private readonly InstituteRelayPadSystem _pads = default!;
@@ -140,6 +141,7 @@ public sealed class InstituteOverwatchSystem : EntitySystem
         SubscribeLocalEvent<InstituteOverwatchComponent, EntGotRemovedFromContainerMessage>(OnRemoved);
         SubscribeLocalEvent<InstituteOverwatchComponent, OpenInstituteOverwatchEvent>(OnOpen);
         SubscribeLocalEvent<InstituteOverwatchComponent, InstituteOverwatchWatchMessage>(OnWatchMessage);
+        SubscribeLocalEvent<InstituteOverwatchComponent, InstituteOverwatchHideCameraMessage>(OnHideCamera);
         SubscribeLocalEvent<InstituteOverwatchComponent, InstituteOverwatchRequestAccessMessage>(OnRequestAccess);
         SubscribeLocalEvent<InstituteOverwatchComponent, InstituteOverwatchDecideAccessMessage>(OnDecideAccess);
         SubscribeLocalEvent<InstituteOverwatchComponent, BoundUIClosedEvent>(OnClosed);
@@ -223,6 +225,16 @@ public sealed class InstituteOverwatchSystem : EntitySystem
         }
 
         SetWatching(ent, target);
+    }
+
+    /// <summary>Anyone who can look through the Institute's cameras can cloak them (user, 2026-12-29).</summary>
+    private void OnHideCamera(Entity<InstituteOverwatchComponent> ent, ref InstituteOverwatchHideCameraMessage args)
+    {
+        if (!TryGetEntity(args.Camera, out var camera) || TerminatingOrDeleted(camera) || !_cameras.CanHide(camera.Value))
+            return;
+
+        _cameras.SetHidden(camera.Value, args.Hidden);
+        SendState(ent);
     }
 
     /// <summary>
@@ -390,7 +402,8 @@ public sealed class InstituteOverwatchSystem : EntitySystem
             if (watched.Spliced)
                 label = $"{label} {Loc.GetString("institute-camera-spliced-label")}";
 
-            hardware.Add(new InstituteOverwatchTarget(GetNetEntity(uid), label, camera: true));
+            hardware.Add(new InstituteOverwatchTarget(GetNetEntity(uid), label, camera: true,
+                hidden: _cameras.CanHide(uid) ? _cameras.IsHidden(uid) : null));
         }
 
         return pads.OrderBy(t => t.Name)
