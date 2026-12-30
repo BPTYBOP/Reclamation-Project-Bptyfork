@@ -17567,3 +17567,14 @@ Entries:
   time: '2026-12-30T07:38:30.0000000+00:00'
   url: https://github.com/BluCottonCandy/Reclamation-Project/pull/441
   id: 6866
+- author: BluCottonCandy
+  changes:
+    - type: Tweak
+      message: Brotherhood Knight Houndmasters replace Knight-Lancers. They use standard Knight gear without power armor.
+    - type: Add
+      message: Houndmasters start with two Brotherhood war dogs that follow immediately and require no Charisma. Use the follower wheel for Guard and Hunt orders.
+    - type: Add
+      message: Houndmasters can replace a lost dog for 25 supply points at the Brotherhood vendor. The new dog waits at its crate until ordered to follow. Each Houndmaster can have up to two dogs.
+  time: '2026-12-30T08:12:24.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/442
+  id: 6867
