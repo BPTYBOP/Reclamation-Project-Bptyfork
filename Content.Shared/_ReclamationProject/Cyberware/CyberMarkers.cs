@@ -6,9 +6,9 @@ namespace Content.Shared._ReclamationProject.Cyberware;
 [RegisterComponent]
 public sealed partial class CyberUniqueComponent : Component;
 
-/// <summary>#Reclamation Project - only a Director can have this augment fitted, and it does nothing in anyone else.</summary>
+/// <summary>#Reclamation Project - fits in any body, even one that can't take augments (the Director's muscles; user, 2026-12-30).</summary>
 [RegisterComponent]
-public sealed partial class CyberDirectorOnlyComponent : Component;
+public sealed partial class CyberAnyBodyComponent : Component;
 
 /// <summary>Put on an augment by the Augment chamber just before it installs it: no infection risk.</summary>
 [RegisterComponent]
@@ -17,6 +17,10 @@ public sealed partial class CyberCleanInstallComponent : Component;
 /// <summary>Raised on an augment when its effects switch on or off.</summary>
 [ByRefEvent]
 public readonly record struct CyberAugmentToggledEvent(EntityUid Body, bool Active);
+
+/// <summary>#Reclamation Project - raised on an augment just before what it gave the body is taken away.</summary>
+[ByRefEvent]
+public readonly record struct CyberAugmentStoppingEvent(EntityUid Body);
 
 /// <summary>An infected implant site. Poisons slowly until antibiotics are in the blood or it runs its course.</summary>
 [RegisterComponent]

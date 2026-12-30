@@ -181,8 +181,7 @@ public sealed class GunPlatformMagazineTest
                 Assert.That(Stock(), Is.Not.Null, $"{barrel} came with no stock");
                 Assert.That(em.HasComponent<GunFoldingStockComponent>(Stock()), Is.True);
                 var spread = em.GetComponent<GunComponent>(gun).MaxAngleModified;
-                var fold = new ToggleGunStockActionEvent();
-                em.EventBus.RaiseLocalEvent(gun, fold);
+                em.System<Content.Server._ReclamationProject.GunAttachments.GunAttachmentPartsSystem>().ToggleStock((gun, em.GetComponent<GunAttachmentsComponent>(gun)), gun);
                 Assert.That(em.GetComponent<GunAttachmentsComponent>(gun).StockFolded, Is.True);
                 Assert.That(em.GetComponent<GunComponent>(gun).MaxAngleModified.Theta, Is.GreaterThan(spread.Theta), "folding it cost nothing");
             });

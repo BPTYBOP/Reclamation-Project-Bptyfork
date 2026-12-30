@@ -191,7 +191,8 @@ public sealed class CyberSurgerySystem : EntitySystem
     /// </summary>
     public EntityUid? TakeOut(EntityUid body, EntityUid augment, out bool broken)
     {
-        broken = TryComp<CyberAugmentComponent>(augment, out var aug) && aug.Broken;
+        // The Director's muscles never come out in one piece: spawning them is the only way to get them (user, 2026-12-30).
+        broken = TryComp<CyberAugmentComponent>(augment, out var aug) && aug.Broken || HasComp<CyberDirectorPowersComponent>(augment);
         // Augments are permanent so a plain implanter can't draw them; lift that first.
         TryComp<Content.Shared.Implants.Components.SubdermalImplantComponent>(augment, out var implant);
         if (implant != null)

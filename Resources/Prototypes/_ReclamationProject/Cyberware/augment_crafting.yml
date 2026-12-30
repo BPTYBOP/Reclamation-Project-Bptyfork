@@ -1599,8 +1599,8 @@
 - type: entity
   parent: BaseImplantOnlyImplanter
   id: RPAugDirectorMusclesImplanter
-  name: advanced muscle enhancer implanter
-  description: An augment loaded into an implanter. Only a Director can have it fitted. Fitting it by hand can cause an infection; the Augment chamber is safe.
+  name: Director's Blessing implanter
+  description: An augment loaded into an implanter. Goes in any body. It can't be fitted by hand, only with the Institute augment chamber (the auto-doc).
   components:
   - type: Implanter
     implant: RPAugDirectorMuscles
@@ -1633,16 +1633,8 @@
           True: {state: broken}
           False: {state: implanter0}
 
-- type: latheRecipe
-  id: RPAugDirectorMusclesRecipe
-  result: RPAugDirectorMuscles
-  category: RPAugInstitute
-  completetime: 12
-  materials:
-    Plasteel: 1500
-    Circuitry: 1200
-    N14Copper: 800
-    N14Silver: 800
+# No recipe for the Director's muscles, ever: the fabricators pick up every recipe in their category by themselves,
+# and these can only be spawned (user, 2026-12-30).
 
 - type: entity
   parent: BaseImplantOnlyImplanter

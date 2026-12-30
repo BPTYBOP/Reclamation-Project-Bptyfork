@@ -18,12 +18,19 @@ public static class DirectorRace
            humanoid.Species.Id == Species;
 
     /// <summary>
+    /// The Director's eyes: a Director, or anyone with the Director's muscles working in them (user, 2026-12-30).
+    /// Only for what they see. It never makes anybody count as a Director.
+    /// </summary>
+    public static bool HasEyes(EntityUid uid, IEntityManager entMan)
+        => Is(uid, entMan) || entMan.HasComponent<DirectorMusclesComponent>(uid);
+
+    /// <summary>
     /// A Director sees invisible people only while thermal is on (user, 2026-12-28): their own eyes, or thermal gear
     /// they are wearing. With thermal off they see what everyone else sees.
     /// </summary>
     public static bool SeesInvisible(EntityUid uid, IEntityManager entMan)
     {
-        if (!Is(uid, entMan))
+        if (!HasEyes(uid, entMan))
             return false;
 
         if (entMan.TryGetComponent<ThermalVisionComponent>(uid, out var own) && !own.IsEquipment && ThermalOn(own))

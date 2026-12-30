@@ -114,10 +114,10 @@ public sealed class StealthSystem : SharedStealthSystem
     public float VisibilityToPlayer(float visibility)
     {
         if (_player.LocalEntity is not { } local ||
-            !Content.Shared._ReclamationProject.Institute.Director.DirectorRace.SeesInvisible(local, EntityManager) ||
-            !TryComp<Content.Shared._ReclamationProject.Institute.Director.SeeStealthComponent>(local, out var see))
+            !Content.Shared._ReclamationProject.Institute.Director.DirectorRace.SeesInvisible(local, EntityManager))
             return visibility;
 
-        return MathF.Max(visibility, see.ThermalVisibility);
+        // Somebody with the Director's muscles has no SeeStealth of their own: that one is part of being a Director.
+        return MathF.Max(visibility, CompOrNull<Content.Shared._ReclamationProject.Institute.Director.SeeStealthComponent>(local)?.ThermalVisibility ?? 1f);
     }
 }

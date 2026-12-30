@@ -72,7 +72,7 @@ public sealed class VssPlatformTest
             {
                 Assert.That(Fires(weak, true), Is.True, "two hands are not enough");
                 Assert.That(Fires(Person(5, "RPAugCyberHeart")), Is.False, "any augment helps");
-                Assert.That(Fires(Person(5, "RPAugDirectorMuscles")), Is.False, "the Director's augment works in somebody else");
+                Assert.That(Fires(Person(5, "RPAugDirectorMuscles")), Is.True, "the Director's augment does not help somebody else");
                 Assert.That(Fires(advanced), Is.True, "an advanced muscle booster does not help");
                 Assert.That(Fires(director), Is.True, "the Director's augment does not help");
                 foreach (var gun in guns)

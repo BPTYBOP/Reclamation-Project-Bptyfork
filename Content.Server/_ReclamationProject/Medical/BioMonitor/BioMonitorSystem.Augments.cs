@@ -167,7 +167,7 @@ public sealed partial class BioMonitorSystem
         {
             Target = GetNetEntity(target),
             Name = Name(target),
-            CanHaveAugments = _cyberware.CanHaveAugments(target),
+            CanHaveAugments = _cyberware.CanHaveAugments(target) || _cyberware.GetAugments(target).Any(),
         };
 
         if (TryComp<HumanoidAppearanceComponent>(target, out var humanoid))
