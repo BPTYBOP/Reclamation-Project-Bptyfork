@@ -17543,3 +17543,10 @@ Entries:
   time: '2026-12-30T04:18:05.0000000+00:00'
   url: https://github.com/BluCottonCandy/Reclamation-Project/pull/439
   id: 6864
+- author: BluCottonCandy
+  changes:
+    - type: Tweak
+      message: Advanced shifters take 25 genetic damage from Blood Slash and 50% damage to their own corresponding limb from Break Bone.
+  time: '2026-12-30T05:36:26.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/440
+  id: 6865
