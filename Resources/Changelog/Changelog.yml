@@ -17550,3 +17550,20 @@ Entries:
   time: '2026-12-30T05:36:26.0000000+00:00'
   url: https://github.com/BluCottonCandy/Reclamation-Project/pull/440
   id: 6865
+- author: BluCottonCandy
+  changes:
+    - type: Add
+      message: Operators can buy the silenced VSS from the Ghost shop for 1,000 caps.
+    - type: Add
+      message: The Ghost shop sells the VSS barrel, 9×39mm AK chamber, polished AK bolt, AK short feed, AK rail handguard, PSO-1 scope, AS VAL folding stock, lightened bolt carrier, foregrip and laser sight for 100 caps each.
+    - type: Add
+      message: Extended 30-round 9×39mm magazines cost 100 caps each in the Ghost shop.
+    - type: Add
+      message: Standard and armor-piercing 9×39mm ammo boxes cost 200 caps each in the Ghost shop.
+    - type: Add
+      message: The Operators’ base on Wendover now has a gunsmith workbench for customizing weapons.
+    - type: Add
+      message: Operators can use the new bunker hatch at their Wendover base for cryo and personal bunker access.
+  time: '2026-12-30T07:38:30.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/441
+  id: 6866
