@@ -17578,3 +17578,14 @@ Entries:
   time: '2026-12-30T08:12:24.0000000+00:00'
   url: https://github.com/BluCottonCandy/Reclamation-Project/pull/442
   id: 6867
+- author: aftermath434
+  changes:
+    - type: Tweak
+      message: Advanced Shapeshifters and their headslugs take 5 genetic damage every 15 seconds. Only Hybernating heals it.
+    - type: Tweak
+      message: Advanced Shapeshifters can Hybernate whenever they have genetic damage, as a headslug or in a borrowed body too.
+    - type: Tweak
+      message: Fold or unfold a gun's stock from its right-click menu. The action bar button is gone.
+  time: '2026-12-30T18:46:13.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/443
+  id: 6868
