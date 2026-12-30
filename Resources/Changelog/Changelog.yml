@@ -17497,3 +17497,17 @@ Entries:
   time: '2026-12-30T01:23:56.0000000+00:00'
   url: https://github.com/BluCottonCandy/Reclamation-Project/pull/435
   id: 6860
+- author: BluCottonCandy
+  changes:
+    - type: Fix
+      message: Whitelisted Minutemen Generals can join at round start or late join at Minutemen command on Wendover.
+  time: '2026-12-30T03:04:16.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/436
+  id: 6861
+- author: BluCottonCandy
+  changes:
+    - type: Fix
+      message: Retired Atom Cats T-45 armor no longer blocks bunker entry because of missing suit definitions.
+  time: '2026-12-30T03:04:30.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/437
+  id: 6862
