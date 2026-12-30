@@ -17511,3 +17511,35 @@ Entries:
   time: '2026-12-30T03:04:30.0000000+00:00'
   url: https://github.com/BluCottonCandy/Reclamation-Project/pull/437
   id: 6862
+- author: BluCottonCandy
+  changes:
+    - type: Tweak
+      message: Reduced repeated AI work for large groups of Mechanist and AntAgonizer summons.
+  time: '2026-12-30T04:17:56.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/438
+  id: 6863
+- author: aftermath434
+  changes:
+    - type: Add
+      message: Added an AK platform. One rifle can be built into an AK-74U, AKM, RPK, Vityaz, Saiga-12, SVD, AK-308, VSS or AK-50 by swapping its parts.
+    - type: Add
+      message: Added a gunsmith bench for building guns that fire bullets.
+    - type: Add
+      message: Added new magazines and special ammo for 7.62, 9mm, 12 gauge, .308, .50 and 9x39.
+    - type: Add
+      message: Added 11 new guns to the Town, Railroad and Institute supply lists.
+    - type: Add
+      message: Added new gun attachments, including a bayonet, red dot, magnified scope, folding stock and underbarrel weapons.
+    - type: Add
+      message: Added real gunshot sounds with echo, and real suppressed shots.
+    - type: Add
+      message: The Minutemen can research and print their own energy weapon workbench.
+    - type: Add
+      message: Institute tablets with an invisibility chip have a Stealth tab that shows how much stealth is left.
+    - type: Tweak
+      message: Institute cameras are invisible once set up, and Overwatch can turn that on and off.
+    - type: Fix
+      message: The time left on the invisibility chip now counts a signal jammer that is using the same power cell.
+  time: '2026-12-30T04:18:05.0000000+00:00'
+  url: https://github.com/BluCottonCandy/Reclamation-Project/pull/439
+  id: 6864
