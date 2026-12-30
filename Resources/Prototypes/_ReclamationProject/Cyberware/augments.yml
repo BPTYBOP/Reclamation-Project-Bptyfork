@@ -580,12 +580,14 @@
 
 # #Reclamation Project - the Director's own muscle augment (user, 2026-12-25): everything the advanced muscle booster
 # does, and nothing knocks them back or down. Held by the head a hostage can be knocked out, by the chest thrown down.
-# Does nothing in anyone who isn't a Director. An outsider's scan reads "advanced muscle booster".
+# Works in any body and gives it the Director's powers and eyes (user, 2026-12-30). Admin spawn only: never sell it or put it
+# in a loadout or on a fabricator. Not given: doors, the private radio, Implant Control and the languages, which belong to the
+# job, and the Director's health and radiation immunity, which belong to their body. An outsider's scan reads "advanced muscle booster".
 - type: entity
   parent: RPAugMuscleBoosterAdv
   id: RPAugDirectorMuscles
-  name: advanced muscle enhancer
-  description: Only works in a Director. +20% melee damage, punches do 20 damage, a much stronger grab, and you can take hostages. Nothing knocks you back or off your feet, and you don't slip. Hold a hostage by the head to knock them out, or by the chest to throw them to the ground. A stun still stops you, standing.
+  name: Director's Blessing
+  description: Works in any body, and gives it the Director's powers and eyes. +20% melee damage, punches do 20 damage, a much stronger grab, and you can take hostages. Nothing knocks you back or off your feet, and you don't slip. Hold a hostage by the head to knock them out, or by the chest to throw them to the ground. A stun still stops you, standing.
   components:
   - type: CyberAugment
     slot: Muscle
@@ -593,7 +595,9 @@
     meleeMultiplier: 1.2
     unarmedMultiplier: 2.0203 # 20 a punch: fists 5 x their own strength 1.65 x melee 1.2 x this (user, 2026-12-25)
     grabStrengthBonus: 2
-  - type: CyberDirectorOnly
+  - type: CyberAnyBody
+  - type: CyberDirectorPowers
+  - type: CyberZoom
   - type: CyberUnique
   - type: CyberGrantComponents
     components:
@@ -602,6 +606,42 @@
       force: true
       speedModifier: 0.5
     - type: DirectorMuscles
+    - type: SyntheticStrength
+      multiplier: 1.65
+    # The Director's eyes. Seeing invisible people with thermal on comes with DirectorMuscles.
+    - type: EyeProtection
+    - type: FlashImmunity
+    - type: NightVision
+    - type: ThermalVision
+      color: "#98EEFB"
+      lightRadius: 15
+    - type: ShowHealthBars
+      damageContainers:
+      - Biological
+    # The Director's powers. Keep the numbers the same as on MobInstituteDirector (DirectorMusclesTest checks).
+    - type: HookArm
+      range: 8
+      recharge: 15
+      reelSpeed: 5
+      holdOnArrival: true
+    - type: RelayStep
+    - type: ThreatSense
+      arrows: true
+    - type: CommandVoice
+    - type: MindRead
+    - type: DirectorKillSwitch
+    - type: DirectorDisguise
+    - type: DrugResistance
+    - type: ExplosionResistance
+      damageCoefficient: 0.5
+      worn: false
+    - type: InstituteAugment
+      damageMultiplier: 0.85
+    - type: CanFiremanCarry
+    - type: TraumaRegeneration
+    - type: SyntheticSustenance
+    - type: InnateFireProtection
+    - type: SteadyCrawl
   # Hand to hand fighting, the full version (user, 2026-12-25).
   - type: CyberCloseCombat
     skill:

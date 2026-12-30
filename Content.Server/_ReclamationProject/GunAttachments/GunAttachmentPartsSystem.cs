@@ -6,6 +6,7 @@ using Content.Shared.Damage.Systems;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Interaction;
 using Content.Shared.Interaction.Events;
+using Content.Shared.Verbs;
 using Content.Shared.Weapons.Ranged;
 using Content.Shared.Weapons.Ranged.Components;
 using Content.Shared.Weapons.Ranged.Events;
@@ -16,6 +17,7 @@ using Robust.Server.Audio;
 using Robust.Shared.Containers;
 using Robust.Shared.Random;
 using Robust.Shared.Timing;
+using Robust.Shared.Utility;
 
 namespace Content.Server._ReclamationProject.GunAttachments;
 
@@ -42,7 +44,7 @@ public sealed class GunAttachmentPartsSystem : EntitySystem
     {
         base.Initialize();
         SubscribeLocalEvent<GunAttachmentsComponent, GunShotEvent>(OnShot);
-        SubscribeLocalEvent<GunAttachmentsComponent, ToggleGunStockActionEvent>(OnFold);
+        SubscribeLocalEvent<GunAttachmentsComponent, GetVerbsEvent<Verb>>(OnFoldVerb);
         SubscribeLocalEvent<GunAttachmentsComponent, FireUnderbarrelActionEvent>(OnFireUnderbarrel);
         // The main gun gets first refusal, so a shell still goes into a shotgun before its underbarrel.
         SubscribeLocalEvent<GunAttachmentsComponent, InteractUsingEvent>(OnLoadFitted,
@@ -95,20 +97,34 @@ public sealed class GunAttachmentPartsSystem : EntitySystem
 
     // ---------------------------------------------------------------- the stock hinge
 
-    private void OnFold(Entity<GunAttachmentsComponent> gun, ref ToggleGunStockActionEvent args)
+    /// <summary>Folding is in the gun's right-click menu, not on the action bar (user, 2026-12-30).</summary>
+    private void OnFoldVerb(Entity<GunAttachmentsComponent> gun, ref GetVerbsEvent<Verb> args)
     {
-        if (args.Handled || gun.Comp.StockSlot.Item is not { } stock
-            || !TryComp<GunFoldingStockComponent>(stock, out var folding))
+        if (!args.CanAccess || !args.CanInteract || args.Hands == null
+            || gun.Comp.StockSlot.Item is not { } stock || !HasComp<GunFoldingStockComponent>(stock))
+            return;
+        var user = args.User;
+        args.Verbs.Add(new Verb
+        {
+            Text = Loc.GetString(gun.Comp.StockFolded ? "gun-attachment-stock-unfold-verb" : "gun-attachment-stock-fold-verb"),
+            Icon = new SpriteSpecifier.Texture(new ResPath("/Textures/Interface/VerbIcons/fold.svg.192dpi.png")),
+            Priority = 2,
+            Act = () => ToggleStock(gun, user),
+        });
+    }
+
+    public void ToggleStock(Entity<GunAttachmentsComponent> gun, EntityUid user)
+    {
+        if (gun.Comp.StockSlot.Item is not { } stock || !TryComp<GunFoldingStockComponent>(stock, out var folding))
             return;
         gun.Comp.StockFolded = !gun.Comp.StockFolded;
         Dirty(gun);
         _audio.PlayPvs(folding.FoldSound, gun);
         _popup.PopupEntity(Loc.GetString(gun.Comp.StockFolded
-            ? "gun-attachment-stock-folded" : "gun-attachment-stock-unfolded"), gun, args.Performer);
+            ? "gun-attachment-stock-folded" : "gun-attachment-stock-unfolded"), gun, user);
         _gun.RefreshModifiers(gun.Owner, rescaleRecoil: true);
         var folded = new GunStockFoldedEvent(gun.Comp.StockFolded);
         RaiseLocalEvent(gun, ref folded);
-        args.Handled = true;
     }
 
     // ---------------------------------------------------------------- underbarrel weapons

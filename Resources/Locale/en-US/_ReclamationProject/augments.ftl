@@ -11,7 +11,6 @@ lathe-category-rpauginstitute = Augments
 
 cyber-fit-slot-full = There's no room left for that augment.
 cyber-fit-autodoc = That can't be fitted by hand. Only the Institute augment chamber (the auto-doc) can do it.
-cyber-fit-director-only = That augment only works in a Director.
 cyber-fit-unique = You already have one of those.
 cyber-fit-species = This body can't take augments.
 

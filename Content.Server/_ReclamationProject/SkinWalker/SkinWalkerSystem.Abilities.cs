@@ -55,6 +55,7 @@ public sealed partial class SkinWalkerSystem
 
     private void InitializeAbilities()
     {
+        InitializeDecay();
         SubscribeLocalEvent<SkinWalkerPredatorComponent, SkinWalkerBuyDeerEvent>(OnBuyDeer);
         SubscribeLocalEvent<SkinWalkerPredatorComponent, SkinWalkerDeerEvent>(OnEnterDeer);
         SubscribeLocalEvent<SkinWalkerDeerFormComponent, SkinWalkerDeerEvent>(OnLeaveDeer);
@@ -110,6 +111,8 @@ public sealed partial class SkinWalkerSystem
     internal void BecomeEvolved(EntityUid uid, SkinWalkerPredatorComponent comp)
     {
         comp.Evolved = true;
+        if (comp.WakeAction is { } wake)
+            _metadata.SetEntityDescription(wake, Loc.GetString("skin-walker-hybernate-evolved-desc"));
         comp.SuppressedUntil = TimeSpan.Zero;
         _hunger.ScaleHungerDecay(uid, 0.5f); // back to a normal appetite
         if (!comp.Regeneration)
@@ -295,6 +298,7 @@ public sealed partial class SkinWalkerSystem
 
     internal void HealRegrownBody(EntityUid uid)
     {
+        var kept = KeptDecay(uid);
         var trauma = EntityManager.System<TraumaSystem>();
         var parts = EntityManager.System<SharedBodySystem>();
         foreach (var (part, limb) in parts.GetBodyChildren(uid).ToArray())
@@ -319,6 +323,8 @@ public sealed partial class SkinWalkerSystem
         }
         if (TryComp<DamageableComponent>(uid, out var damage))
             _damage.SetAllDamage(uid, damage, FixedPoint2.Zero);
+        if (kept > 0)
+            SetCellular(uid, kept);
     }
 
     private void SetRecovery(EntityUid uid, bool enhanced)
@@ -369,7 +375,7 @@ public sealed partial class SkinWalkerSystem
 
     private void OnDamage(EntityUid uid, SkinWalkerPredatorComponent comp, ref BeforeDamageChangedEvent args)
     {
-        if (args.Cancelled || !args.Damage.AnyPositive())
+        if (args.Cancelled || _dealingDecay || !args.Damage.AnyPositive())
             return;
 
         // The cloak's cellular cost bypasses evolved hide.
@@ -424,6 +430,7 @@ public sealed partial class SkinWalkerSystem
         if (now < _nextPulse)
             return;
         _nextPulse = now + TimeSpan.FromSeconds(1);
+        UpdateDecay(now);
         var query = EntityQueryEnumerator<SkinWalkerPredatorComponent, DamageableComponent>();
         while (query.MoveNext(out var uid, out var comp, out var damage))
         {
@@ -467,7 +474,8 @@ public sealed partial class SkinWalkerSystem
                 EntityManager.System<StandingStateSystem>().Stand(uid);
             return;
         }
-        if (_mobs.IsCritical(uid))
+        // An advanced one can do it any time they have genetic damage, because nothing else heals that (user, 2026-12-30).
+        if (_mobs.IsCritical(uid) || ent.Comp.Evolved && _mobs.IsAlive(uid) && Cellular(uid) > 0)
         {
             EnsureComp<SkinWalkerFeigningComponent>(uid);
             ent.Comp.Sleeping = true;
@@ -479,7 +487,7 @@ public sealed partial class SkinWalkerSystem
         }
         if (!ent.Comp.Sleeping || !_mobs.IsDead(uid))
         {
-            _popup.PopupEntity(Loc.GetString("skin-walker-awake"), uid, uid);
+            _popup.PopupEntity(Loc.GetString(ent.Comp.Evolved ? "skin-walker-awake-evolved" : "skin-walker-awake"), uid, uid);
             return;
         }
         if (!_thresholds.TryGetDeadThreshold(uid, out var lethal) ||

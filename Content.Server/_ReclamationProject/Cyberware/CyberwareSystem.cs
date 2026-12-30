@@ -85,16 +85,10 @@ public sealed class CyberwareSystem : SharedCyberwareSystem
     /// <summary>Whether this augment fits in the body at all (hard slot limit, one-per-person augments).</summary>
     public bool CanFit(EntityUid body, EntityUid augment, CyberAugmentComponent aug, out LocId reason)
     {
-        if (!CanHaveAugments(body))
+        // #Reclamation Project - the Director's muscles go in any body (user, 2026-12-30).
+        if (!CanHaveAugments(body) && !HasComp<CyberAnyBodyComponent>(augment))
         {
             reason = "cyber-fit-species";
-            return false;
-        }
-
-        // #Reclamation Project - Director's Muscles: only a Director can use it (user, 2026-12-25).
-        if (!CanUse(body, augment))
-        {
-            reason = "cyber-fit-director-only";
             return false;
         }
 
@@ -146,10 +140,6 @@ public sealed class CyberwareSystem : SharedCyberwareSystem
         var species = humanoid.Species.Id;
         return !species.StartsWith("Robot") && !NoAugmentSpecies.Contains(species);
     }
-
-    /// <summary>#Reclamation Project - false for a Director-only augment in anyone else, however it got in there.</summary>
-    public bool CanUse(EntityUid body, EntityUid augment)
-        => !HasComp<CyberDirectorOnlyComponent>(augment) || DirectorRace.Is(body, EntityManager);
 
     public int StartingCapacity(EntityUid body)
     {
@@ -381,6 +371,13 @@ public sealed class CyberwareSystem : SharedCyberwareSystem
                 Deactivate((uid, aug), body);
         }
 
+        // #Reclamation Project - two augments can give the same thing. When one goes, the other still gives it.
+        foreach (var (uid, aug) in augments)
+        {
+            if (aug.Active)
+                Grant(uid, body);
+        }
+
         // Sum the stats of active augments.
         var speed = 1f;
         var melee = 1f;
@@ -419,7 +416,7 @@ public sealed class CyberwareSystem : SharedCyberwareSystem
 
     private bool WantsActive(EntityUid uid, CyberAugmentComponent aug, TimeSpan now)
     {
-        return aug.Body is { } body && CanUse(body, uid) && !aug.Broken && !aug.ShutDown && aug.OverloadOffUntil <= now;
+        return aug.Body != null && !aug.Broken && !aug.ShutDown && aug.OverloadOffUntil <= now;
     }
 
     private void Activate(Entity<CyberAugmentComponent> ent, EntityUid body)
@@ -429,23 +426,31 @@ public sealed class CyberwareSystem : SharedCyberwareSystem
 
         ent.Comp.Active = true;
         if (TryComp<CyberGrantComponentsComponent>(ent, out var grant))
-        {
             grant.Added.Clear();
-            foreach (var (name, data) in grant.Components)
-            {
-                if (HasComp(body, data.Component.GetType()))
-                    continue;
-
-                var comp = (Component) _serialization.CreateCopy(data.Component, notNullableOverride: true);
-                comp.Owner = body;
-                EntityManager.AddComponent(body, comp);
-                grant.Added.Add(name);
-            }
-        }
+        Grant(ent, body);
 
         Dirty(ent);
         var ev = new CyberAugmentToggledEvent(body, true);
         RaiseLocalEvent(ent, ref ev);
+    }
+
+    /// <summary>Gives the body whatever this augment gives and the body doesn't have.</summary>
+    private void Grant(EntityUid augment, EntityUid body)
+    {
+        if (!TryComp<CyberGrantComponentsComponent>(augment, out var grant))
+            return;
+
+        foreach (var (name, data) in grant.Components)
+        {
+            if (HasComp(body, data.Component.GetType()))
+                continue;
+
+            var comp = (Component) _serialization.CreateCopy(data.Component, notNullableOverride: true);
+            comp.Owner = body;
+            EntityManager.AddComponent(body, comp);
+            if (!grant.Added.Contains(name))
+                grant.Added.Add(name);
+        }
     }
 
     private void Deactivate(Entity<CyberAugmentComponent> ent, EntityUid body)
@@ -454,6 +459,8 @@ public sealed class CyberwareSystem : SharedCyberwareSystem
             return;
 
         ent.Comp.Active = false;
+        var stopping = new CyberAugmentStoppingEvent(body);
+        RaiseLocalEvent(ent, ref stopping);
         if (TryComp<CyberGrantComponentsComponent>(ent, out var grant))
         {
             foreach (var name in grant.Added)

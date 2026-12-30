@@ -312,7 +312,7 @@ public sealed class CyberPersistenceSystem : SharedAugmentWhitelistSystem
 
         foreach (var entry in saved.Augments)
         {
-            if (!_proto.HasIndex<EntityPrototype>(entry.Proto))
+            if (!_proto.TryIndex<EntityPrototype>(entry.Proto, out var kind) || !Keeps(body, kind))
                 continue;
 
             var implant = Spawn(entry.Proto, Transform(body).Coordinates);
@@ -340,6 +340,11 @@ public sealed class CyberPersistenceSystem : SharedAugmentWhitelistSystem
         _cyber.Recalculate(body);
     }
 
+    /// <summary>The Director's muscles are only for this round, except in a real Director (they hold all of the Director's powers).</summary>
+    private bool Keeps(EntityUid body, EntityPrototype augment) =>
+        !augment.Components.ContainsKey("CyberDirectorPowers") ||
+        Content.Shared._ReclamationProject.Institute.Director.DirectorRace.Is(body, EntityManager);
+
     public SavedBody Snapshot(EntityUid body)
     {
         var saved = new SavedBody
@@ -349,8 +354,9 @@ public sealed class CyberPersistenceSystem : SharedAugmentWhitelistSystem
 
         foreach (var (uid, aug) in _cyber.GetAugments(body))
         {
-            if (MetaData(uid).EntityPrototype?.ID is not { } proto)
+            if (MetaData(uid).EntityPrototype is not { } kind || !Keeps(body, kind))
                 continue;
+            var proto = kind.ID;
 
             var entry = new SavedAugment { Proto = proto, ShutDown = aug.ShutDown, Broken = aug.Broken };
             foreach (var item in CompOrNull<CyberPopOutComponent>(uid)?.Made.Values ?? Enumerable.Empty<EntityUid>())

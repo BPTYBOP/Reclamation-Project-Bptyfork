@@ -276,7 +276,7 @@ public sealed class CyberAugmentScreenTests
                 .Where(p => !p.Abstract && p.ID.StartsWith("RPAug")
                     && p.Components.TryGetValue("CyberAugment", out var a)
                     && ((CyberAugmentComponent) a.Component).Tier == tier
-                    && !p.Components.ContainsKey("CyberDirectorOnly")) // Director's Muscles: not in the boxes everyone tests with
+                    && !p.Components.ContainsKey("CyberDirectorPowers")) // Director's Muscles: not in the boxes everyone tests with
                 .Select(p => p.ID).ToHashSet();
             Assert.That(fill.Contents.Select(c => c.PrototypeId!.Value.Id).ToHashSet(), Is.EquivalentTo(allNormal));
 

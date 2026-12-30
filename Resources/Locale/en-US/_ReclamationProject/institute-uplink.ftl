@@ -289,7 +289,6 @@ institute-overwatch-camera-hide = Make invisible
 institute-overwatch-camera-show = Make visible
 institute-camera-hide = Hide it
 institute-camera-show = Bring it back
-institute-camera-no-wall = It has to go on a wall.
 institute-camera-hidden = The lens folds flat against the wall.
 institute-camera-shown = The lens swivels back out.
 institute-camera-splicing = You start splicing the camera's feed.

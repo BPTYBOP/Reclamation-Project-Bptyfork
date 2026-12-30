@@ -243,12 +243,7 @@ public sealed class GunAttachmentsSystem : EntitySystem
         if (slot == StockSlotId && HasComp<GunFoldingStockComponent>(item))
         {
             if (!inserted)
-            {
                 component.StockFolded = false;
-                _actions.RemoveAction(component.FoldAction);
-            }
-            else if (_hands.IsHolding(Transform(uid).ParentUid, uid, out _))
-                _actions.AddAction(Transform(uid).ParentUid, ref component.FoldAction, "ReclamationActionToggleGunStock", uid);
             Dirty(uid, component);
         }
         if (slot != LightSlotId)
@@ -338,8 +333,6 @@ public sealed class GunAttachmentsSystem : EntitySystem
             args.AddAction(ref component.BipodAction, "ReclamationActionToggleGunBipod");
         if (component.UnderSlot.Item is { } under && HasComp<GunUnderbarrelComponent>(under))
             args.AddAction(ref component.UnderbarrelAction, "ReclamationActionFireUnderbarrel");
-        if (component.StockSlot.Item is { } stock && HasComp<GunFoldingStockComponent>(stock))
-            args.AddAction(ref component.FoldAction, "ReclamationActionToggleGunStock");
         Dirty(uid, component);
     }
 

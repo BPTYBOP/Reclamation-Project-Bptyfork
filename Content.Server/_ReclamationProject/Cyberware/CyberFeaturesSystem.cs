@@ -825,8 +825,16 @@ public sealed class CyberFeaturesSystem : EntitySystem
         }
         else if (ent.Comp.OldMaxZoom is { } old)
         {
-            _eye.SetMaxZoom(args.Body, old, eye);
             ent.Comp.OldMaxZoom = null;
+            // Another one still zooms out: leave it, and let that one put it back.
+            foreach (var (other, aug) in _cyber.GetAugments(args.Body))
+            {
+                if (other == ent.Owner || !aug.Active || !TryComp<CyberZoomComponent>(other, out var zoom) || zoom.OldMaxZoom is not { } theirs)
+                    continue;
+                zoom.OldMaxZoom = System.Numerics.Vector2.Min(old, theirs);
+                return;
+            }
+            _eye.SetMaxZoom(args.Body, old, eye);
         }
     }
 

@@ -237,6 +237,7 @@ public sealed partial class ChangelingCellsSystem
 
         Revive(corpse);
         AddCells(corpse, ent.Comp.State);
+        _shifters.CarryDecay(ent, corpse);
         if (_minds.TryGetMind(ent, out var mindId, out var mind))
             _minds.TransferTo(mindId, corpse, mind: mind);
         _audio.PlayPvs(Infest, corpse);
@@ -261,6 +262,7 @@ public sealed partial class ChangelingCellsSystem
                 continue;
             Revive(host);
             AddCells(host, comp.State);
+            _shifters.CarryDecay(slug, host);
             _audio.PlayPvs(Infest, host);
         }
         _surgery.Clear();

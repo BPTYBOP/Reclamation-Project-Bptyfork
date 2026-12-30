@@ -56,7 +56,6 @@ public sealed partial class GunAttachmentsComponent : Component
         Whitelist = new EntityWhitelist { Tags = new() { "ReclamationGunUnderbarrel" } },
     };
     [DataField, AutoNetworkedField] public EntityUid? UnderbarrelAction;
-    [DataField, AutoNetworkedField] public EntityUid? FoldAction;
     [DataField, AutoNetworkedField] public bool StockFolded;
     /// <summary>Climbs with every shot through a light bolt, and bleeds off between them.</summary>
     [DataField] public float BoltHeat;

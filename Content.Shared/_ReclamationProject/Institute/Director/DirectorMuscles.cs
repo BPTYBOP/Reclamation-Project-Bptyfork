@@ -1,4 +1,5 @@
-// #Reclamation Project - Director's Muscles: an augment only a Director can use (user, 2026-12-25).
+// #Reclamation Project - Director's Muscles: the Director's own augment (user, 2026-12-25). It works in any body and
+// carries the Director's powers and eyes with it (user, 2026-12-30, see CyberDirectorPowersSystem).
 // While it works, nothing knocks them back or off their feet:
 //   - no throws or shoves: explosions, heavy blows, shoves, Piston Fists, spells (ThrowingSystem, MeleeWeaponSystem, RepulseSystem);
 //   - no knockdowns: they stay standing and keep hold of what's in their hands, and they don't slip.
@@ -13,7 +14,7 @@ using Robust.Shared.GameStates;
 
 namespace Content.Shared._ReclamationProject.Institute.Director;
 
-/// <summary>On a Director's body while their Director's Muscles work.</summary>
+/// <summary>On whoever has the Director's Muscles, while they work.</summary>
 [RegisterComponent, NetworkedComponent]
 public sealed partial class DirectorMusclesComponent : Component;
 

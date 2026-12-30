@@ -317,15 +317,3 @@
     useDelay: 1
     range: 14
 
-- type: entity
-  id: ReclamationActionToggleGunStock
-  name: Fold / unfold stock
-  description: Swing the stock out for control, or fold it away.
-  categories: [HideSpawnMenu]
-  components:
-  - type: InstantAction
-    icon:
-      sprite: _ReclamationProject/Objects/Weapons/GunAttachments/folding.rsi
-      state: m54-folding
-    event: !type:ToggleGunStockActionEvent
-    useDelay: 1

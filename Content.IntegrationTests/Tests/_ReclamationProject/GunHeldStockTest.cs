@@ -3,10 +3,12 @@ using System.Linq;
 using Content.Client._ReclamationProject.GunAttachments;
 using Content.Shared._ReclamationProject.GunAttachments;
 using Content.Shared._ReclamationProject.GunPlatforms;
+using Content.Shared.Actions;
 using Content.Shared.Containers.ItemSlots;
 using Content.Shared.Hands.Components;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Inventory;
+using Content.Shared.Verbs;
 using Content.Shared.Wieldable;
 using Content.Shared.Wieldable.Components;
 using Robust.Client.GameObjects;
@@ -118,8 +120,12 @@ public sealed class GunHeldStockTest
         {
             var server = pair.Server.ResolveDependency<IEntityManager>();
             var before = server.GetComponent<GunAttachmentsComponent>(gun).StockFolded;
-            var ev = new ToggleGunStockActionEvent { Performer = user };
-            server.EventBus.RaiseLocalEvent(gun, ev);
+            // The way a player does it: the gun's right-click menu, and never a button on the action bar.
+            var verb = server.System<SharedVerbSystem>().GetLocalVerbs(gun, user, typeof(Verb), true)
+                .Single(x => x.Text == Robust.Shared.Localization.Loc.GetString(before ? "gun-attachment-stock-unfold-verb" : "gun-attachment-stock-fold-verb"));
+            verb.Act!();
+            Assert.That(server.System<SharedActionsSystem>().GetActions(user)
+                .Select(x => server.GetComponent<MetaDataComponent>(x.Id).EntityName), Has.None.Contains("stock"), "the old button is back");
             Assert.That(server.GetComponent<GunAttachmentsComponent>(gun).StockFolded, Is.Not.EqualTo(before), "the hinge did not move");
         });
     }

@@ -1,19 +1,29 @@
-// #Reclamation Project - Director's Muscles: Director only, no knockback or knockdown, and the two hostage moves.
+// #Reclamation Project - Director's Muscles: any body, all of the Director's powers and eyes, no knockback or knockdown, and the two hostage moves.
 using System.Linq;
 using System.Numerics;
 using Content.Server._ReclamationProject.CloseCombat;
 using Content.Server._ReclamationProject.Cyberware;
 using Content.Server._ReclamationProject.Hostage;
 using Content.Server._ReclamationProject.Medical.BioMonitor;
+using Content.Server._ReclamationProject.Institute.Director;
+using Content.Server.Body.Components;
 using Content.Shared._Misfits.MeleeCharge;
 using Content.Shared._ReclamationProject.CloseCombat;
 using Content.Shared._ReclamationProject.Cyberware;
+using Content.Shared._ReclamationProject.HookArm;
+using Content.Shared._ReclamationProject.Institute.Augment;
 using Content.Shared._ReclamationProject.Institute.Director;
+using Content.Shared._ReclamationProject.Institute.Nanites;
+using Content.Shared._ReclamationProject.Powers;
 using Content.Shared._Shitmed.Targeting;
 using Content.Shared.Bed.Sleep;
+using Content.Shared.Damage.Components;
 using Content.Shared.Hands.EntitySystems;
+using Content.Shared.Humanoid.Prototypes;
 using Content.Shared.Implants;
+using Content.Shared.Movement.Components;
 using Content.Shared.Movement.Pulling.Systems;
+using Content.Shared.Overlays.Switchable;
 using Content.Shared.Slippery;
 using Content.Shared.Standing;
 using Content.Shared.Stunnable;
@@ -21,6 +31,7 @@ using Content.Shared.Throwing;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Localization;
 using Robust.Shared.Map;
+using Robust.Shared.Prototypes;
 
 namespace Content.IntegrationTests.Tests._ReclamationProject;
 
@@ -37,8 +48,166 @@ public sealed class DirectorMusclesTest
         return director;
     }
 
+    private static string RobotBody(IEntityManager em) =>
+        Robust.Shared.IoC.IoCManager.Resolve<IPrototypeManager>().EnumeratePrototypes<SpeciesPrototype>().First(x => x.ID.StartsWith("Robot")).Prototype;
+
+    /// <summary>Every power and the eyes, with a real Director's numbers, and all of it gone again without the augment.</summary>
     [Test]
-    public async Task OnlyADirectorCanUseThem()
+    [TestCase("MobHuman")]
+    [TestCase("MobCourser")]
+    [TestCase("N14MobSuperMutant")]
+    public async Task TheyCarryTheDirectorsPowers(string body)
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var map = await pair.CreateTestMap();
+        var em = pair.Server.ResolveDependency<IEntityManager>();
+        await pair.Server.WaitAssertion(() =>
+        {
+            var cyber = em.System<CyberwareSystem>();
+            var director = Director(em, map.GridCoords, false);
+            var other = em.SpawnEntity(body, map.GridCoords);
+            var untouched = em.SpawnEntity(body, map.GridCoords);
+            em.System<SharedSubdermalImplantSystem>().AddImplant(other, Muscles);
+            var muscles = cyber.GetAugments(other).Single().Uid;
+            var given = em.GetComponent<CyberGrantComponentsComponent>(muscles).Components.Values.Select(x => x.Component.GetType()).ToList();
+
+            object[] Numbers(EntityUid uid)
+            {
+                var (hook, step, sense, voice, mind) = (em.GetComponentOrNull<HookArmComponent>(uid), em.GetComponentOrNull<RelayStepComponent>(uid),
+                    em.GetComponentOrNull<ThreatSenseComponent>(uid), em.GetComponentOrNull<CommandVoiceComponent>(uid), em.GetComponentOrNull<MindReadComponent>(uid));
+                var (stamina, thermal) = (em.GetComponentOrNull<StaminaComponent>(uid), em.GetComponentOrNull<ThermalVisionComponent>(uid));
+                return new object[]
+                {
+                    (hook?.Range, hook?.Recharge, hook?.ReelSpeed, hook?.HoldOnArrival), (step?.Range, step?.Recharge), (sense?.Arrows, sense?.Range),
+                    (voice?.Range, voice?.Duration, voice?.Recharge, voice?.Speed, voice?.DamageTaken), (mind?.Time, mind?.NameOnly),
+                    (stamina?.CritThreshold, stamina?.Decay), (thermal?.Color, thermal?.LightRadius),
+                    em.GetComponentOrNull<InstituteAugmentComponent>(uid)?.DamageMultiplier, em.GetComponentOrNull<ContentEyeComponent>(uid)?.MaxZoom,
+                    em.GetComponentOrNull<SyntheticStrengthComponent>(uid)?.Multiplier, em.GetComponentOrNull<BloodstreamComponent>(uid)?.BloodlossThreshold,
+                };
+            }
+
+            // A Courser already takes less damage and a super mutant has more stamina: those stay theirs. The rest is the Director's.
+            void IsTheDirectors(string when)
+            {
+                var (theirs, best, own) = (Numbers(other), Numbers(director), Numbers(untouched));
+                var (tired, wasTired, bestTired) = (em.GetComponent<StaminaComponent>(other), em.GetComponent<StaminaComponent>(untouched), em.GetComponent<StaminaComponent>(director));
+                Assert.That((tired.CritThreshold, tired.Decay), Is.EqualTo((System.MathF.Max(wasTired.CritThreshold, bestTired.CritThreshold), System.MathF.Max(wasTired.Decay, bestTired.Decay))), when);
+                Assert.That((float) theirs[7], Is.EqualTo(System.MathF.Min((float) best[7], own[7] as float? ?? 1f)), when);
+                (theirs[5], theirs[7]) = (best[5], best[7]);
+                Assert.That(theirs, Is.EqualTo(best), $"the numbers aren't the Director's {when}");
+            }
+
+            Assert.Multiple(() =>
+            {
+                IsTheDirectors("fitted");
+                foreach (var type in given)
+                    Assert.That(em.HasComponent(other, type), type.Name);
+                foreach (var type in given.Where(x => x != typeof(DirectorMusclesComponent) && x.Name != "PryingComponent"))
+                    Assert.That(em.HasComponent(director, type), $"a Director has no {type.Name}");
+                Assert.That(em.GetComponent<HookArmComponent>(other).Action, Is.Not.Null, "no hook button");
+                Assert.That(em.GetComponent<RelayStepComponent>(other).Action, Is.Not.Null, "no relay step button");
+                Assert.That(em.GetComponent<CommandVoiceComponent>(other).Action, Is.Not.Null, "no command voice button");
+                Assert.That(em.GetComponent<DirectorKillSwitchComponent>(other).Action, Is.Not.Null, "no kill switch button");
+                Assert.That(em.GetComponent<DirectorDisguiseComponent>(other).Action, Is.Not.Null, "no disguise button");
+                Assert.That(em.GetComponent<ThermalVisionComponent>(other).ToggleActionEntity, Is.Not.Null, "no thermal button");
+                Assert.That(DirectorRace.Is(other, em), Is.False, "never a real Director");
+            });
+
+            // Their eyes, only with thermal on.
+            Assert.That(DirectorRace.SeesInvisible(other, em), Is.False);
+            em.EventBus.RaiseLocalEvent(other, new ToggleThermalVisionEvent { Performer = other });
+            Assert.That(DirectorRace.SeesInvisible(other, em), "invisible people stay invisible");
+
+            // Switched off in a disguise: their own face again, and nothing left behind.
+            var name = em.GetComponent<MetaDataComponent>(other).EntityName;
+            Assert.That(em.System<DirectorDisguiseSystem>().SetDisguiseName((other, em.GetComponent<DirectorDisguiseComponent>(other)), "Somebody Else"));
+            cyber.SetShutDown(muscles, true);
+            Assert.Multiple(() =>
+            {
+                Assert.That(em.GetComponent<MetaDataComponent>(other).EntityName, Is.EqualTo(em.HasComponent<DirectorDisguiseComponent>(untouched) ? "Somebody Else" : name),
+                    "stuck in the disguise (a Courser has their own, and keeps it)");
+                Assert.That(Numbers(other), Is.EqualTo(Numbers(untouched)), "something stayed behind");
+                foreach (var type in given)
+                    Assert.That(em.HasComponent(other, type), Is.EqualTo(em.HasComponent(untouched, type)), type.Name);
+                Assert.That(DirectorRace.SeesInvisible(other, em), Is.False);
+            });
+            cyber.SetShutDown(muscles, false);
+            IsTheDirectors("on again");
+            em.DeleteEntity(muscles);
+            Assert.That(Numbers(other), Is.EqualTo(Numbers(untouched)), "taken out");
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>With a second augment that gives the same things, taking either one out leaves the other one's.</summary>
+    [Test]
+    public async Task TheyShareWithOtherAugments([Values] bool musclesFirst)
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var map = await pair.CreateTestMap();
+        var em = pair.Server.ResolveDependency<IEntityManager>();
+        await pair.Server.WaitAssertion(() =>
+        {
+            var cyber = em.System<CyberwareSystem>();
+            var uid = em.SpawnEntity("MobHuman", map.GridCoords);
+            foreach (var id in musclesFirst ? new[] { Muscles, "RPAugHookArmAdv", "RPAugCyberEyesAdv" } : new[] { "RPAugHookArmAdv", "RPAugCyberEyesAdv", Muscles })
+                em.System<SharedSubdermalImplantSystem>().AddImplant(uid, id);
+            Assert.That(em.GetComponent<HookArmComponent>(uid).Range, Is.EqualTo(8f));
+
+            em.DeleteEntity(cyber.GetAugments(uid).First(x => em.HasComponent<CyberDirectorPowersComponent>(x.Uid)).Uid);
+            cyber.Recalculate(uid);
+            Assert.That(em.GetComponent<HookArmComponent>(uid).Range, Is.EqualTo(5f), "the hook arm's own hook");
+            Assert.That(em.HasComponent<ThermalVisionComponent>(uid), "the eyes still see");
+            Assert.That(em.GetComponent<ContentEyeComponent>(uid).MaxZoom.X, Is.EqualTo(1.5f));
+
+            foreach (var (left, _) in cyber.GetAugments(uid).ToList())
+                em.DeleteEntity(left);
+            cyber.Recalculate(uid);
+            Assert.That(em.HasComponent<HookArmComponent>(uid), Is.False);
+            Assert.That(em.HasComponent<ThermalVisionComponent>(uid), Is.False);
+            Assert.That(em.GetComponent<ContentEyeComponent>(uid).MaxZoom.X, Is.EqualTo(1f), "zoom stayed behind");
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    /// <summary>Only a real Director keeps them for the next round, and nothing in the game sells or makes them.</summary>
+    [Test]
+    public async Task OnlySpawnedAndOnlyThisRound()
+    {
+        await using var pair = await PoolManager.GetServerClient();
+        var map = await pair.CreateTestMap();
+        var em = pair.Server.ResolveDependency<IEntityManager>();
+        var protos = pair.Server.ResolveDependency<IPrototypeManager>();
+        await pair.Server.WaitAssertion(() =>
+        {
+            var saves = em.System<CyberPersistenceSystem>();
+            var human = em.SpawnEntity("MobHuman", map.GridCoords);
+            em.System<SharedSubdermalImplantSystem>().AddImplant(human, Muscles);
+            Assert.That(saves.Snapshot(human).Augments, Is.Empty);
+            var kept = saves.Snapshot(Director(em, map.GridCoords));
+            Assert.That(kept.Augments.Single().Proto, Is.EqualTo(Muscles));
+            var next = em.SpawnEntity("MobHuman", map.GridCoords);
+            saves.Restore(next, kept);
+            Assert.That(em.System<CyberwareSystem>().GetAugments(next), Is.Empty, "an old save");
+
+            // Some fabricators take every recipe in a category, so there can't be any recipe at all.
+            foreach (var recipe in protos.EnumeratePrototypes<Content.Shared.Research.Prototypes.LatheRecipePrototype>())
+                Assert.That(recipe.Result?.Id, Is.Not.EqualTo(Muscles).And.Not.EqualTo(Muscles + "Implanter"), recipe.ID);
+
+            // Cutting them out of somebody destroys them.
+            var surgery = em.System<CyberSurgerySystem>();
+            var inside = em.System<CyberwareSystem>().GetAugments(human).Single().Uid;
+            Assert.That(surgery.TakeOut(human, inside, out _), Is.Null, "somebody can cut them out and use them");
+            Assert.That(em.System<CyberwareSystem>().GetAugments(human), Is.Empty);
+            Assert.That(em.HasComponent<DirectorMusclesComponent>(human), Is.False);
+            foreach (var listing in protos.EnumeratePrototypes<Content.Shared.Store.ListingPrototype>())
+                Assert.That(listing.ProductEntity?.Id, Is.Not.EqualTo(Muscles).And.Not.EqualTo(Muscles + "Implanter"), listing.ID);
+        });
+        await pair.CleanReturnAsync();
+    }
+
+    [Test]
+    public async Task AnyBodyCanUseThem()
     {
         await using var pair = await PoolManager.GetServerClient();
         var map = await pair.CreateTestMap();
@@ -53,18 +222,16 @@ public sealed class DirectorMusclesTest
 
             var plainDirector = Director(em, map.GridCoords, false);
             Assert.That(cyber.CanFit(plainDirector, loose, aug, out _), "a Director can't have them fitted");
-            foreach (var body in new[] { "MobHuman", "MobAugmentedHuman", "MobGen3Synth" })
+            // Any body, also the ones that can't take any other augment.
+            foreach (var body in new[] { "MobHuman", "MobAugmentedHuman", "MobGen3Synth", "MobCourser", "N14MobSuperMutant", "N14MobGhoul", RobotBody(em) })
             {
                 var other = em.SpawnEntity(body, map.GridCoords);
-                Assert.That(cyber.CanFit(other, loose, aug, out var why), Is.False, $"{body} can have them fitted");
-                Assert.That(why.Id, Is.EqualTo("cyber-fit-director-only"));
-                Assert.That(Loc.TryGetString(why, out _));
-
-                // Forced in anyway (an old save, an admin): they do nothing.
+                Assert.That(cyber.CanFit(other, loose, aug, out _), $"{body} can't have them fitted");
                 em.System<SharedSubdermalImplantSystem>().AddImplant(other, Muscles);
-                Assert.That(cyber.GetAugments(other).Single().Comp.Active, Is.False, $"they work in {body}");
-                Assert.That(em.HasComponent<DirectorMusclesComponent>(other), Is.False);
-                Assert.That(hostages.HasHoldAugment(other), Is.False, $"{body} takes hostages with them");
+                Assert.That(cyber.GetAugments(other).Single().Comp.Active, $"they don't work in {body}");
+                Assert.That(em.HasComponent<DirectorMusclesComponent>(other), body);
+                Assert.That(hostages.HasHoldAugment(other), $"{body} can't take hostages with them");
+                Assert.That(DirectorRace.Is(other, em), Is.False, $"{body} counts as a real Director");
             }
 
             var director = Director(em, map.GridCoords);
@@ -83,8 +250,8 @@ public sealed class DirectorMusclesTest
             var synth = em.SpawnEntity("MobGen3Synth", map.GridCoords);
             Assert.That(bio.BuildAugmentScreen(director, stranger).Augments.Single().Name, Is.EqualTo("???"));
             Assert.That(bio.BuildAugmentScreen(director, outsiders: true).Augments.Single().Prototype, Is.Empty);
-            Assert.That(bio.BuildAugmentScreen(director, synth).Augments.Single().Name, Is.EqualTo("advanced muscle enhancer"));
-            Assert.That(bio.BuildAugmentScreen(director, director).Augments.Single().Name, Is.EqualTo("advanced muscle enhancer"));
+            Assert.That(bio.BuildAugmentScreen(director, synth).Augments.Single().Name, Is.EqualTo("Director's Blessing"));
+            Assert.That(bio.BuildAugmentScreen(director, director).Augments.Single().Name, Is.EqualTo("Director's Blessing"));
         });
 
         await pair.CleanReturnAsync();

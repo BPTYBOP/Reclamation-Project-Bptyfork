@@ -226,7 +226,7 @@ public sealed class CloseCombatTest
         em.System<SharedSubdermalImplantSystem>().AddImplant(director, Reflexes);
         Assert.That(a.Skill(director).Comp.Skill.Master);
         var cyber = em.System<CyberwareSystem>();
-        var muscles = cyber.GetAugments(director).First(x => em.HasComponent<CyberDirectorOnlyComponent>(x.Uid)).Uid;
+        var muscles = cyber.GetAugments(director).First(x => em.HasComponent<CyberDirectorPowersComponent>(x.Uid)).Uid;
         cyber.SetShutDown(muscles, true);
         Assert.That(a.Skill(director).Comp.Skill.Master, "lost it with their muscles off");
         cyber.SetShutDown(muscles, false);

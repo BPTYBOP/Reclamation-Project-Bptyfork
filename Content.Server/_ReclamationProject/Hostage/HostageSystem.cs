@@ -92,7 +92,7 @@ public sealed partial class HostageSystem : EntitySystem
         foreach (var (aug, comp) in _cyber.GetAugments(uid))
         {
             if (TryComp<CyberHumanShieldComponent>(aug, out var shield) && (shield.Advanced || !advancedOnly)
-                && !comp.Broken && !comp.ShutDown && _cyber.CanUse(uid, aug))
+                && !comp.Broken && !comp.ShutDown)
                 return true;
         }
         return false;

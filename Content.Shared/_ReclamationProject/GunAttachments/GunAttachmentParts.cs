@@ -275,5 +275,3 @@ public sealed partial class GunBuiltInStockComponent : Component { }
 /// <summary>Raised on the gun when its stock is folded or unfolded.</summary>
 [ByRefEvent]
 public readonly record struct GunStockFoldedEvent(bool Folded);
-
-public sealed partial class ToggleGunStockActionEvent : InstantActionEvent { }
