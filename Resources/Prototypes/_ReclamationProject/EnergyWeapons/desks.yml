@@ -94,6 +94,22 @@
     requiresAccessToFold: true
     seconds: 5
 
+# The Minutemen have their own (user, 2026-12-29): for the laser muskets and the crank shotgun.
+- type: entity
+  parent: RPEnergyWorkbenchBase
+  id: RPEnergyWorkbenchMinutemen
+  name: Minutemen energy weapon workbench
+  description: A salvaged tool desk in Minutemen blue, with a wooden shelf somebody nailed on. Makes energy gun parts and fits them.
+  components:
+  - type: Sprite
+    state: minutemen
+  - type: AccessReader
+    access: [ [ "Minutemen" ] ]
+  - type: FieldDeployment
+    otherForm: RPEnergyWorkbenchMinutemenKit
+    requiresAccessToFold: true
+    seconds: 5
+
 - type: entity
   parent: RPEnergyWorkbenchBase
   id: RPEnergyWorkbenchInstitute
@@ -134,6 +150,19 @@
   components:
   - type: Sprite
     state: bos
+
+- type: entity
+  parent: RPEnergyWorkbenchKitBase
+  id: RPEnergyWorkbenchMinutemenKit
+  name: folded energy weapon workbench
+  description: Put it on clear ground and click it to set it up. It needs a free tile to its right too.
+  components:
+  - type: Sprite
+    state: minutemen
+  - type: FieldDeployment
+    packed: true
+    otherForm: RPEnergyWorkbenchMinutemen
+    seconds: 5
 
 - type: entity
   parent: RPEnergyWorkbenchKitBase

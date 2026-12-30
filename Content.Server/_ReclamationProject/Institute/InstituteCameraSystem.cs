@@ -39,6 +39,7 @@ public sealed class InstituteCameraSystem : EntitySystem
     [Dependency] private readonly SharedDoAfterSystem _doAfter = default!;
     [Dependency] private readonly SharedMapSystem _map = default!;
     [Dependency] private readonly SharedPopupSystem _popup = default!;
+    [Dependency] private readonly SharedPointLightSystem _lights = default!;
     [Dependency] private readonly SharedStealthSystem _stealth = default!;
     [Dependency] private readonly SharedTransformSystem _transform = default!;
 
@@ -158,6 +159,10 @@ public sealed class InstituteCameraSystem : EntitySystem
     public bool IsHidden(EntityUid uid)
         => TryComp<StealthComponent>(uid, out var stealth) && stealth.Enabled;
 
+    /// <summary>One of the Institute's own cameras, which can cloak. A spliced one is somebody else's and cannot.</summary>
+    public bool CanHide(EntityUid uid)
+        => TryComp<InstituteWatchedComponent>(uid, out var watched) && watched.Kind == InstituteWatchKind.Camera && HasComp<StealthComponent>(uid);
+
     public void SetHidden(EntityUid uid, bool hidden, EntityUid? user = null)
     {
         if (!TryComp<StealthComponent>(uid, out var stealth))
@@ -165,6 +170,7 @@ public sealed class InstituteCameraSystem : EntitySystem
 
         _stealth.SetVisibility(uid, hidden ? Hidden : 1f, stealth);
         _stealth.SetEnabled(uid, hidden, stealth);
+        _lights.SetEnabled(uid, !hidden); // its glow would give it away
         if (user != null)
             _popup.PopupEntity(Loc.GetString(hidden ? "institute-camera-hidden" : "institute-camera-shown"), uid, user.Value);
     }

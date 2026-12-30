@@ -527,3 +527,28 @@
     ResearchPoint: 100
   categories:
   - InstituteImplants
+
+# --- Gun parts the Institute keeps to itself ---
+- type: listing
+  id: InstituteUplinkSealedSuppressor
+  productEntity: ReclamationGunSealedSuppressor
+  cost:
+    ResearchPoint: 35
+  categories:
+  - InstituteWeapons
+
+- type: listing
+  id: InstituteUplinkIffSight
+  productEntity: ReclamationGunIffSight
+  cost:
+    ResearchPoint: 55
+  categories:
+  - InstituteWeapons
+
+- type: listing
+  id: InstituteUplinkUnderLauncher
+  productEntity: ReclamationGunUnderLauncher
+  cost:
+    ResearchPoint: 80
+  categories:
+  - InstituteWeapons

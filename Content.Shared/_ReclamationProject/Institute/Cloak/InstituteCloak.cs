@@ -3,6 +3,7 @@
 using Content.Shared.Actions;
 using Robust.Shared.Audio;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Serialization;
 
 namespace Content.Shared._ReclamationProject.Institute.Cloak;
 
@@ -62,3 +63,18 @@ public sealed partial class InstituteCloakedComponent : Component
 }
 
 public sealed partial class InstituteCloakActionEvent : InstantActionEvent;
+
+/// <summary>What the tablet's "Stealth" tab shows (user, 2026-12-29). Only sent to whoever has the tablet open.</summary>
+/// <param name="chip">Without a chip there is no tab.</param>
+/// <param name="charge">0 to 1, or null without a power cell.</param>
+/// <param name="secondsLeft">How long the cell keeps somebody hidden, with whatever else is using it right now.</param>
+/// <param name="jamming">The signal jammer is using the same cell.</param>
+[Serializable, NetSerializable]
+public sealed class InstituteCloakStatusMessage(bool chip, bool on, float? charge, int secondsLeft, bool jamming) : BoundUserInterfaceMessage
+{
+    public readonly bool Chip = chip;
+    public readonly bool On = on;
+    public readonly float? Charge = charge;
+    public readonly int SecondsLeft = secondsLeft;
+    public readonly bool Jamming = jamming;
+}

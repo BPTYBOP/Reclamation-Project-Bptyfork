@@ -283,6 +283,10 @@ institute-store-log-line = [{ $time }] { $name }: { $item } ({ $price } RP)
 institute-overwatch-director = { $name } (Director)
 
 # Hiding a camera, and splicing somebody else's into Overwatch (user, 2026-12-27)
+institute-camera-no-wall = It has to go on a wall.
+institute-overwatch-camera-invisible = { $name } (invisible)
+institute-overwatch-camera-hide = Make invisible
+institute-overwatch-camera-show = Make visible
 institute-camera-hide = Hide it
 institute-camera-show = Bring it back
 institute-camera-no-wall = It has to go on a wall.

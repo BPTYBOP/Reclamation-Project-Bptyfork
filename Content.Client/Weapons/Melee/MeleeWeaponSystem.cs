@@ -27,6 +27,7 @@ namespace Content.Client.Weapons.Melee;
 
 public sealed partial class MeleeWeaponSystem : SharedMeleeWeaponSystem
 {
+    [Dependency] private readonly Content.Shared._ReclamationProject.GunPlatforms.StrongOneHandedSystem _strongOneHanded = default!;
     [Dependency] private readonly IEyeManager _eyeManager = default!;
     [Dependency] private readonly GunAttachmentsSystem _gunAttachments = default!;
     [Dependency] private readonly IInputManager _inputManager = default!;
@@ -106,7 +107,8 @@ public sealed partial class MeleeWeaponSystem : SharedMeleeWeaponSystem
         if (TryComp<GunComponent>(weaponUid, out var gun) &&
             // Except if can't shoot due to being unwielded
             (!HasComp<GunRequiresWieldComponent>(weaponUid) ||
-            (TryComp<WieldableComponent>(weaponUid, out var wieldable) && wieldable.Wielded)))
+            (TryComp<WieldableComponent>(weaponUid, out var wieldable) && wieldable.Wielded) ||
+            _strongOneHanded.CanFire(entity))) // #Reclamation Project - muscle augments
         {
             if (gun.UseKey)
                 useDown = false;

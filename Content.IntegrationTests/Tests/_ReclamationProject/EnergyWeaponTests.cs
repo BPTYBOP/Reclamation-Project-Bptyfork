@@ -55,6 +55,7 @@ public sealed class EnergyWeaponTests : InteractionTest
 {
     private const string BrotherhoodDesk = "RPEnergyWorkbenchBrotherhood";
     private const string InstituteDesk = "RPEnergyWorkbenchInstitute";
+    private const string MinutemenDesk = "RPEnergyWorkbenchMinutemen";
     private const string ScribeId = "N14IDBrotherhoodOfSteelHolotagScribe";
 
     protected override string PlayerPrototype => "MobHuman";
@@ -1104,7 +1105,7 @@ public sealed class EnergyWeaponTests : InteractionTest
         {
             var system = SEntMan.System<EnergyWorkbenchSystem>();
             var special = SEntMan.System<SharedSpecialSystem>();
-            foreach (var id in new[] { BrotherhoodDesk, InstituteDesk })
+            foreach (var id in new[] { BrotherhoodDesk, InstituteDesk, MinutemenDesk })
             {
                 var uid = SEntMan.SpawnEntity(id, MapData.GridCoords);
                 var desk = (uid, SEntMan.GetComponent<EnergyWorkbenchComponent>(uid));
@@ -1123,7 +1124,7 @@ public sealed class EnergyWeaponTests : InteractionTest
                 Assert.That(system.MayFit(desk, person), "10 Intelligence isn't enough");
 
                 var member = SEntMan.SpawnEntity("MobHuman", MapData.GridCoords);
-                Equip(member, id == BrotherhoodDesk ? ScribeId : "InstituteDivisionHeadIDCard");
+                Equip(member, id == BrotherhoodDesk ? ScribeId : id == MinutemenDesk ? "MinutemenIDDogtagsPrivate" : "InstituteDivisionHeadIDCard");
                 Assert.That(system.MayFit(desk, member), $"their own people can't use {id}");
                 SEntMan.DeleteEntity(uid);
             }
@@ -1216,6 +1217,7 @@ public sealed class EnergyWeaponTests : InteractionTest
 
     [TestCase(BrotherhoodDesk, ScribeId)]
     [TestCase(InstituteDesk, "InstituteDivisionHeadIDCard")]
+    [TestCase(MinutemenDesk, "MinutemenIDDogtagsPrivate")]
     public async Task DeskPacksUp(string id, string card)
     {
         var at = MapData.GridCoords;

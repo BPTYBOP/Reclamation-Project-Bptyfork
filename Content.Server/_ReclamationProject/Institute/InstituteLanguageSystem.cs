@@ -16,6 +16,9 @@ public sealed class InstituteLanguageSystem : EntitySystem
 {
     public static readonly ProtoId<LanguagePrototype> Technospeak = "InstituteTechnospeak";
 
+    /// <summary>The only Institute jobs that speak Universal (user, 2026-12-29). The Director race has it on its body.</summary>
+    private static readonly HashSet<string> UniversalJobs = new() { "InstituteDirector", "InstituteDivisionHead" };
+
     [Dependency] private readonly IPrototypeManager _prototypes = default!;
     [Dependency] private readonly LanguageSystem _languages = default!;
     [Dependency] private readonly IComponentFactory _factory = default!;
@@ -42,7 +45,7 @@ public sealed class InstituteLanguageSystem : EntitySystem
         AddInstituteLanguages(ref args);
     }
 
-    // Morse code as well since 2026-12-29 (user). Universal is a component on their bodies.
+    // Morse code as well since 2026-12-29 (user).
     private static void AddInstituteLanguages(ref DetermineEntityLanguagesEvent args)
     {
         foreach (var language in new[] { Technospeak, LanguageSystem.OperatorMorse })
@@ -52,7 +55,7 @@ public sealed class InstituteLanguageSystem : EntitySystem
         }
     }
 
-    // Institute Humans only learn Technospeak, Morse code and Universal from an Institute job.
+    // Institute Humans only learn Technospeak and Morse code from an Institute job.
     private void OnInstituteHumanLanguages(Entity<InstituteHumanComponent> human, ref DetermineEntityLanguagesEvent args)
         => AddRaceLanguages(human, ref args);
 
@@ -79,9 +82,11 @@ public sealed class InstituteLanguageSystem : EntitySystem
             return;
 
         _languages.AddLanguage(mob, Technospeak);
-        // Morse code and Universal too (user, 2026-12-29). Universal: everyone understands them, and they understand everyone.
+        // Morse code too (user, 2026-12-29).
         _languages.AddLanguage(mob, LanguageSystem.OperatorMorse);
-        EnsureComp<UniversalLanguageSpeakerComponent>(mob);
+        // Universal: everyone understands them, and they understand everyone.
+        if (UniversalJobs.Contains(job))
+            EnsureComp<UniversalLanguageSpeakerComponent>(mob);
         _languages.UpdateEntityLanguages(mob);
     }
 }

@@ -49,6 +49,7 @@ public sealed class InstituteOverwatchBoundUserInterface : BoundUserInterface
     private Button? _killButton;
     private Button? _turnOnButton;
     private Label? _killNoPads;
+    private Button? _hideButton;
     private bool _killArmed;
     private readonly List<NetEntity> _killPadIds = new();
     private ScalingViewport? _camera;
@@ -150,6 +151,14 @@ public sealed class InstituteOverwatchBoundUserInterface : BoundUserInterface
         var zoomReset = new Button { Text = Loc.GetString("institute-overwatch-zoom-reset") };
         zoomReset.OnPressed += _ => SetZoom(1f);
         zoomRow.AddChild(zoomReset);
+        // The Institute's own cameras: invisible or not (user, 2026-12-29).
+        _hideButton = new Button { Visible = false };
+        _hideButton.OnPressed += _ =>
+        {
+            if (_state?.Targets.FirstOrDefault(t => t.Entity == _state.Watching) is { Hidden: { } hidden } camera)
+                SendMessage(new InstituteOverwatchHideCameraMessage(camera.Entity, !hidden));
+        };
+        zoomRow.AddChild(_hideButton);
         cameraPanel.AddChild(zoomRow);
         UpdateZoomLabel();
 
@@ -356,7 +365,7 @@ public sealed class InstituteOverwatchBoundUserInterface : BoundUserInterface
                 header.Metadata = Header;
                 section = target.Section;
             }
-            var item = _targets.AddItem(target.Name);
+            var item = _targets.AddItem(target.Hidden == true ? Loc.GetString("institute-overwatch-camera-invisible", ("name", target.Name)) : target.Name);
             item.Metadata = target.Entity;
             item.Selected = s.Watching == target.Entity;
         }
@@ -368,6 +377,11 @@ public sealed class InstituteOverwatchBoundUserInterface : BoundUserInterface
             _cameraLabel.Text = watched == null
                 ? Loc.GetString("institute-overwatch-camera-none")
                 : Loc.GetString("institute-overwatch-camera", ("name", watched.Name));
+            if (_hideButton != null)
+            {
+                _hideButton.Visible = watched?.Hidden != null;
+                _hideButton.Text = Loc.GetString(watched?.Hidden == true ? "institute-overwatch-camera-show" : "institute-overwatch-camera-hide");
+            }
         }
     }
 
